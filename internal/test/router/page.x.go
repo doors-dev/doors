@@ -28,7 +28,7 @@ import (
 )
 
 type PathA struct {
-	Path bool `path:"/a"`
+	V int `/:"a"`
 }
 
 //line page.gox:31
@@ -52,7 +52,7 @@ func pageA(b doors.Source[PathA]) gox.Elem {
 //line page.gox:35
 				__e = (doors.AClick{
 				On: func(ctx context.Context, r doors.RequestEvent[doors.PointerEvent]) bool {
-					doors.Call(ctx, doors.ActionLocationAssign{Model: PathC{PathC1: true}})
+					doors.Call(ctx, doors.ActionLocationAssign{Model: PathC{V: VariantC1}})
 					return false
 				},
 			}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
@@ -75,30 +75,30 @@ func pageA(b doors.Source[PathA]) gox.Elem {
 }
 
 type PathB struct {
-	Path bool `path:"/b"`
+	V int `/:"b"`
 }
 
 type PathQuery struct {
-	Path bool `path:"/q"`
+	V int `/:"q"`
 	Tag *string `query:"tag"`
 	Page *int `query:"page"`
 }
 
 type PathEscaped struct {
-	Path bool `path:"/escaped/:Name"`
+	V int `/:"escaped/:Name"`
 	Name string
 }
 
 type PathCrossA struct {
-	Path bool `path:"/cross-a"`
+	V int `/:"cross-a"`
 }
 
 type PathCrossB struct {
-	Path bool `path:"/cross-b"`
+	V int `/:"cross-b"`
 }
 
 type PathSlow struct {
-	Path bool `path:"/slow"`
+	V int `/:"slow"`
 }
 
 //line page.gox:72
@@ -237,7 +237,6 @@ func pageQuery(b doors.Source[PathQuery]) gox.Elem {
 //line page.gox:126
 				__e = (doors.ALink{
 				Model: PathQuery{
-					Path: true,
 					Tag: &tag,
 					Page: &page,
 				},
@@ -245,7 +244,7 @@ func pageQuery(b doors.Source[PathQuery]) gox.Elem {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("a"); if __e != nil { return }
 					{
-//line page.gox:132
+//line page.gox:131
 						__e = __c.Set("id", "query-next"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("query-next"); if __e != nil { return }
@@ -257,10 +256,10 @@ func pageQuery(b doors.Source[PathQuery]) gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line page.gox:135
+//line page.gox:134
 }
 
-//line page.gox:137
+//line page.gox:136
 func pageLocation(b doors.Source[doors.Location]) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
@@ -272,65 +271,65 @@ func pageLocation(b doors.Source[doors.Location]) gox.Elem {
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line page.gox:140
+//line page.gox:139
 					__e = __c.Set("id", "instance-id"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line page.gox:140
+//line page.gox:139
 					__e = __c.Any(doors.InstanceID(ctx)); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
-//line page.gox:141
+//line page.gox:140
 				__e = __c.Any(b.Bind(func(location doors.Location) gox.Elem {
 				return gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("div"); if __e != nil { return }
 					{
-//line page.gox:142
+//line page.gox:141
 						__e = __c.Set("id", "location-string"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line page.gox:143
+//line page.gox:142
 						__e = __c.Any(location.String()); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 					__e = __c.Init("div"); if __e != nil { return }
 					{
-//line page.gox:145
+//line page.gox:144
 						__e = __c.Set("id", "location-path"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line page.gox:146
+//line page.gox:145
 						__e = __c.Any(location.Path()); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 					__e = __c.Init("div"); if __e != nil { return }
 					{
-//line page.gox:148
+//line page.gox:147
 						__e = __c.Set("id", "tag-value"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line page.gox:149
+//line page.gox:148
 						__e = __c.Any(location.Query.Get("tag")); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 					__e = __c.Init("div"); if __e != nil { return }
 					{
-//line page.gox:151
+//line page.gox:150
 						__e = __c.Set("id", "page-query-value"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line page.gox:152
+//line page.gox:151
 						__e = __c.Any(location.Query.Get("page")); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })
-//line page.gox:154
+//line page.gox:153
 			})); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line page.gox:157
+//line page.gox:156
 }
 
-//line page.gox:159
+//line page.gox:158
 func pageLocationActive(b doors.Source[doors.Location]) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
@@ -342,36 +341,36 @@ func pageLocationActive(b doors.Source[doors.Location]) gox.Elem {
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line page.gox:162
+//line page.gox:161
 					__e = __c.Set("id", "instance-id"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line page.gox:162
+//line page.gox:161
 					__e = __c.Any(doors.InstanceID(ctx)); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
-//line page.gox:163
+//line page.gox:162
 				__e = __c.Any(b.Bind(func(location doors.Location) gox.Elem {
 				return gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("div"); if __e != nil { return }
 					{
-//line page.gox:164
+//line page.gox:163
 						__e = __c.Set("id", "location-string"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line page.gox:165
+//line page.gox:164
 						__e = __c.Any(location.String()); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })
-//line page.gox:167
+//line page.gox:166
 			})); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
 					__e = __c.Set("hidden", true); if __e != nil { return }
-//line page.gox:168
+//line page.gox:167
 					__e = __c.Set("id", "active-links"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line page.gox:169
+//line page.gox:168
 					__e = (doors.ALink{
 					Model: doors.Location{
 						Segments: []string{"active"},
@@ -383,14 +382,14 @@ func pageLocationActive(b doors.Source[doors.Location]) gox.Elem {
 						ctx := __c.Context(); _ = ctx
 						__e = __c.Init("a"); if __e != nil { return }
 						{
-//line page.gox:176
+//line page.gox:175
 							__e = __c.Set("id", "active-full"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 							__e = __c.Text("active-full"); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
 					return })); if __e != nil { return }
-//line page.gox:177
+//line page.gox:176
 					__e = (doors.ALink{
 					Model: doors.Location{
 						Segments: []string{"active", "section"},
@@ -403,14 +402,14 @@ func pageLocationActive(b doors.Source[doors.Location]) gox.Elem {
 						ctx := __c.Context(); _ = ctx
 						__e = __c.Init("a"); if __e != nil { return }
 						{
-//line page.gox:185
+//line page.gox:184
 							__e = __c.Set("id", "active-starts"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 							__e = __c.Text("active-starts"); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
 					return })); if __e != nil { return }
-//line page.gox:186
+//line page.gox:185
 					__e = (doors.ALink{
 					Model: doors.Location{
 						Segments: []string{"active", "section", "fixed"},
@@ -423,14 +422,14 @@ func pageLocationActive(b doors.Source[doors.Location]) gox.Elem {
 						ctx := __c.Context(); _ = ctx
 						__e = __c.Init("a"); if __e != nil { return }
 						{
-//line page.gox:194
+//line page.gox:193
 							__e = __c.Set("id", "active-segments"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 							__e = __c.Text("active-segments"); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
 					return })); if __e != nil { return }
-//line page.gox:195
+//line page.gox:194
 					__e = (doors.ALink{
 					Model: doors.Location{
 						Segments: []string{"active"},
@@ -446,14 +445,14 @@ func pageLocationActive(b doors.Source[doors.Location]) gox.Elem {
 						ctx := __c.Context(); _ = ctx
 						__e = __c.Init("a"); if __e != nil { return }
 						{
-//line page.gox:206
+//line page.gox:205
 							__e = __c.Set("id", "active-ignore-all"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 							__e = __c.Text("active-ignore-all"); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
 					return })); if __e != nil { return }
-//line page.gox:207
+//line page.gox:206
 					__e = (doors.ALink{
 					Model: doors.Location{
 						Segments: []string{"active"},
@@ -471,14 +470,14 @@ func pageLocationActive(b doors.Source[doors.Location]) gox.Elem {
 						ctx := __c.Context(); _ = ctx
 						__e = __c.Init("a"); if __e != nil { return }
 						{
-//line page.gox:220
+//line page.gox:219
 							__e = __c.Set("id", "active-query"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 							__e = __c.Text("active-query"); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
 					return })); if __e != nil { return }
-//line page.gox:221
+//line page.gox:220
 					__e = (doors.ALink{
 					Model: doors.Location{
 						Segments: []string{"active"},
@@ -496,14 +495,14 @@ func pageLocationActive(b doors.Source[doors.Location]) gox.Elem {
 						ctx := __c.Context(); _ = ctx
 						__e = __c.Init("a"); if __e != nil { return }
 						{
-//line page.gox:234
+//line page.gox:233
 							__e = __c.Set("id", "active-only-ignore-some"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 							__e = __c.Text("active-only-ignore-some"); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
 					return })); if __e != nil { return }
-//line page.gox:235
+//line page.gox:234
 					__e = (doors.ALink{
 					Model: doors.Location{
 						Segments: []string{"active"},
@@ -520,14 +519,14 @@ func pageLocationActive(b doors.Source[doors.Location]) gox.Elem {
 						ctx := __c.Context(); _ = ctx
 						__e = __c.Init("a"); if __e != nil { return }
 						{
-//line page.gox:247
+//line page.gox:246
 							__e = __c.Set("id", "active-only-some"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 							__e = __c.Text("active-only-some"); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
 					return })); if __e != nil { return }
-//line page.gox:248
+//line page.gox:247
 					__e = (doors.ALink{
 					Model: doors.Location{
 						Segments: []string{"active"},
@@ -544,14 +543,14 @@ func pageLocationActive(b doors.Source[doors.Location]) gox.Elem {
 						ctx := __c.Context(); _ = ctx
 						__e = __c.Init("a"); if __e != nil { return }
 						{
-//line page.gox:260
+//line page.gox:259
 							__e = __c.Set("id", "active-only-if-present"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 							__e = __c.Text("active-only-if-present"); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
 					return })); if __e != nil { return }
-//line page.gox:261
+//line page.gox:260
 					__e = (doors.ALink{
 					Model: doors.Location{
 						Segments: []string{"active"},
@@ -566,7 +565,7 @@ func pageLocationActive(b doors.Source[doors.Location]) gox.Elem {
 						ctx := __c.Context(); _ = ctx
 						__e = __c.Init("a"); if __e != nil { return }
 						{
-//line page.gox:271
+//line page.gox:270
 							__e = __c.Set("id", "active-fragment"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 							__e = __c.Text("active-fragment"); if __e != nil { return }
@@ -577,10 +576,10 @@ func pageLocationActive(b doors.Source[doors.Location]) gox.Elem {
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line page.gox:273
+//line page.gox:272
 					__e = __c.Set("id", "nav-links"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line page.gox:274
+//line page.gox:273
 					__e = (doors.ALink{
 					Model: doors.Location{
 						Segments: []string{"active"},
@@ -589,14 +588,14 @@ func pageLocationActive(b doors.Source[doors.Location]) gox.Elem {
 						ctx := __c.Context(); _ = ctx
 						__e = __c.Init("a"); if __e != nil { return }
 						{
-//line page.gox:278
+//line page.gox:277
 							__e = __c.Set("id", "nav-home"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 							__e = __c.Text("nav-home"); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
 					return })); if __e != nil { return }
-//line page.gox:279
+//line page.gox:278
 					__e = (doors.ALink{
 					Model: doors.Location{
 						Segments: []string{"active", "section", "child"},
@@ -605,14 +604,14 @@ func pageLocationActive(b doors.Source[doors.Location]) gox.Elem {
 						ctx := __c.Context(); _ = ctx
 						__e = __c.Init("a"); if __e != nil { return }
 						{
-//line page.gox:283
+//line page.gox:282
 							__e = __c.Set("id", "nav-starts"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 							__e = __c.Text("nav-starts"); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
 					return })); if __e != nil { return }
-//line page.gox:284
+//line page.gox:283
 					__e = (doors.ALink{
 					Model: doors.Location{
 						Segments: []string{"active", "other"},
@@ -621,14 +620,14 @@ func pageLocationActive(b doors.Source[doors.Location]) gox.Elem {
 						ctx := __c.Context(); _ = ctx
 						__e = __c.Init("a"); if __e != nil { return }
 						{
-//line page.gox:288
+//line page.gox:287
 							__e = __c.Set("id", "nav-segments"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 							__e = __c.Text("nav-segments"); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
 					return })); if __e != nil { return }
-//line page.gox:289
+//line page.gox:288
 					__e = (doors.ALink{
 					Model: doors.Location{
 						Segments: []string{"active"},
@@ -638,14 +637,14 @@ func pageLocationActive(b doors.Source[doors.Location]) gox.Elem {
 						ctx := __c.Context(); _ = ctx
 						__e = __c.Init("a"); if __e != nil { return }
 						{
-//line page.gox:294
+//line page.gox:293
 							__e = __c.Set("id", "nav-fragment"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 							__e = __c.Text("nav-fragment"); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
 					return })); if __e != nil { return }
-//line page.gox:295
+//line page.gox:294
 					__e = (doors.ALink{
 					Model: doors.Location{
 						Segments: []string{"active"},
@@ -658,14 +657,14 @@ func pageLocationActive(b doors.Source[doors.Location]) gox.Elem {
 						ctx := __c.Context(); _ = ctx
 						__e = __c.Init("a"); if __e != nil { return }
 						{
-//line page.gox:303
+//line page.gox:302
 							__e = __c.Set("id", "nav-query"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 							__e = __c.Text("nav-query"); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
 					return })); if __e != nil { return }
-//line page.gox:304
+//line page.gox:303
 					__e = (doors.ALink{
 					Model: doors.Location{
 						Segments: []string{"active"},
@@ -679,14 +678,14 @@ func pageLocationActive(b doors.Source[doors.Location]) gox.Elem {
 						ctx := __c.Context(); _ = ctx
 						__e = __c.Init("a"); if __e != nil { return }
 						{
-//line page.gox:313
+//line page.gox:312
 							__e = __c.Set("id", "nav-query-optional"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 							__e = __c.Text("nav-query-optional"); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
 					return })); if __e != nil { return }
-//line page.gox:314
+//line page.gox:313
 					__e = (doors.ALink{
 					Model: doors.Location{
 						Segments: []string{"active"},
@@ -700,7 +699,7 @@ func pageLocationActive(b doors.Source[doors.Location]) gox.Elem {
 						ctx := __c.Context(); _ = ctx
 						__e = __c.Init("a"); if __e != nil { return }
 						{
-//line page.gox:323
+//line page.gox:322
 							__e = __c.Set("id", "nav-query-optional-miss"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 							__e = __c.Text("nav-query-optional-miss"); if __e != nil { return }
@@ -714,10 +713,10 @@ func pageLocationActive(b doors.Source[doors.Location]) gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line page.gox:327
+//line page.gox:326
 }
 
-//line page.gox:329
+//line page.gox:328
 func pageEscaped(b doors.Source[PathEscaped]) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
@@ -727,36 +726,35 @@ func pageEscaped(b doors.Source[PathEscaped]) gox.Elem {
 			__e = __c.Init("body"); if __e != nil { return }
 			{
 				__e = __c.Submit(); if __e != nil { return }
-//line page.gox:332
+//line page.gox:331
 				__e = __c.Any(b.Bind(func(path PathEscaped) gox.Elem {
 				return gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("div"); if __e != nil { return }
 					{
-//line page.gox:333
+//line page.gox:332
 						__e = __c.Set("id", "name-value"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line page.gox:334
+//line page.gox:333
 						__e = __c.Any(path.Name); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })
-//line page.gox:336
+//line page.gox:335
 			})); if __e != nil { return }
-//line page.gox:338
+//line page.gox:337
 				name := "next value/again"
 
-//line page.gox:340
+//line page.gox:339
 				__e = (doors.ALink{
 				Model: PathEscaped{
-					Path: true,
 					Name: name,
 				},
 			}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("a"); if __e != nil { return }
 					{
-//line page.gox:345
+//line page.gox:343
 						__e = __c.Set("id", "next-escaped"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("next-escaped"); if __e != nil { return }
@@ -768,10 +766,10 @@ func pageEscaped(b doors.Source[PathEscaped]) gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line page.gox:348
+//line page.gox:346
 }
 
-//line page.gox:350
+//line page.gox:348
 func pageCrossA() gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
@@ -783,23 +781,21 @@ func pageCrossA() gox.Elem {
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line page.gox:353
+//line page.gox:351
 					__e = __c.Set("id", "instance-id"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line page.gox:353
+//line page.gox:351
 					__e = __c.Any(doors.InstanceID(ctx)); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
-//line page.gox:354
+//line page.gox:352
 				__e = (doors.ALink{
-				Model: PathCrossB{
-					Path: true,
-				},
+				Model: PathCrossB{},
 			}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("a"); if __e != nil { return }
 					{
-//line page.gox:358
+//line page.gox:354
 						__e = __c.Set("id", "cross-next"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("cross-next"); if __e != nil { return }
@@ -811,10 +807,10 @@ func pageCrossA() gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line page.gox:361
+//line page.gox:357
 }
 
-//line page.gox:363
+//line page.gox:359
 func pageCrossB() gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
@@ -826,16 +822,16 @@ func pageCrossB() gox.Elem {
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line page.gox:366
+//line page.gox:362
 					__e = __c.Set("id", "instance-id"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line page.gox:366
+//line page.gox:362
 					__e = __c.Any(doors.InstanceID(ctx)); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line page.gox:367
+//line page.gox:363
 					__e = __c.Set("id", "page-name"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 					__e = __c.Text("cross-b"); if __e != nil { return }
@@ -846,10 +842,10 @@ func pageCrossB() gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line page.gox:370
+//line page.gox:366
 }
 
-//line page.gox:372
+//line page.gox:368
 func pageSlow() gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
@@ -859,14 +855,14 @@ func pageSlow() gox.Elem {
 			__e = __c.Init("body"); if __e != nil { return }
 			{
 				__e = __c.Submit(); if __e != nil { return }
-//line page.gox:375
+//line page.gox:371
 				__e = __c.Any(gox.Elem(func(cur gox.Cursor) error {
 				<-time.After(1100 * time.Millisecond)
 				return nil
 			})); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line page.gox:379
+//line page.gox:375
 					__e = __c.Set("id", "slow-page"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 					__e = __c.Text("slow-page"); if __e != nil { return }
@@ -877,24 +873,24 @@ func pageSlow() gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line page.gox:382
+//line page.gox:378
 }
 
-//line page.gox:384
+//line page.gox:380
 func pageError(err error) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
 		__e = __c.Init("html"); if __e != nil { return }
 		{
 			__e = __c.Submit(); if __e != nil { return }
-//line page.gox:386
+//line page.gox:382
 			__e = __c.Any(doors.Status(500)); if __e != nil { return }
 			__e = __c.Init("body"); if __e != nil { return }
 			{
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line page.gox:388
+//line page.gox:384
 					__e = __c.Set("id", "path"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 					__e = __c.Text("error"); if __e != nil { return }
@@ -902,10 +898,10 @@ func pageError(err error) gox.Elem {
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line page.gox:389
+//line page.gox:385
 					__e = __c.Set("id", "error-message"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line page.gox:389
+//line page.gox:385
 					__e = __c.Any(err.Error()); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
@@ -914,10 +910,10 @@ func pageError(err error) gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line page.gox:392
+//line page.gox:388
 }
 
-//line page.gox:394
+//line page.gox:390
 func plainErrorPage(err error) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
@@ -929,7 +925,7 @@ func plainErrorPage(err error) gox.Elem {
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line page.gox:397
+//line page.gox:393
 					__e = __c.Set("id", "path"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 					__e = __c.Text("error"); if __e != nil { return }
@@ -937,10 +933,10 @@ func plainErrorPage(err error) gox.Elem {
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line page.gox:398
+//line page.gox:394
 					__e = __c.Set("id", "error-message"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line page.gox:398
+//line page.gox:394
 					__e = __c.Any(err.Error()); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
@@ -949,10 +945,10 @@ func plainErrorPage(err error) gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line page.gox:401
+//line page.gox:397
 }
 
-//line page.gox:403
+//line page.gox:399
 func static(path string, code int) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
@@ -964,9 +960,9 @@ func static(path string, code int) gox.Elem {
 				__e = __c.Submit(); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
-//line page.gox:406
+//line page.gox:402
 			if code >= 0 {
-//line page.gox:407
+//line page.gox:403
 				__e = __c.Any(doors.Status(code)); if __e != nil { return }
 			}
 			__e = __c.Init("body"); if __e != nil { return }
@@ -974,10 +970,10 @@ func static(path string, code int) gox.Elem {
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line page.gox:410
+//line page.gox:406
 					__e = __c.Set("id", "path"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line page.gox:410
+//line page.gox:406
 					__e = __c.Any(path); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
@@ -986,15 +982,21 @@ func static(path string, code int) gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line page.gox:413
+//line page.gox:409
 }
 
 type PathC struct {
-	PathC1 bool `path:"/c1"`
-	PathC2 bool `path:"/c2"`
+	V VariantC `/:"c1 | c2"`
 }
 
-//line page.gox:420
+type VariantC int
+
+const (
+	VariantC1 VariantC = iota
+	VariantC2
+)
+
+//line page.gox:422
 func pageC(b doors.Source[PathC]) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
@@ -1004,15 +1006,15 @@ func pageC(b doors.Source[PathC]) gox.Elem {
 			__e = __c.Init("body"); if __e != nil { return }
 			{
 				__e = __c.Submit(); if __e != nil { return }
-//line page.gox:423
+//line page.gox:425
 				__e = __c.Any(b.Bind(func(path PathC) gox.Elem {
 				return gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
-//line page.gox:424
-					if path.PathC1 {
+//line page.gox:426
+					if path.V == VariantC1 {
 						__e = __c.Init("div"); if __e != nil { return }
 						{
-//line page.gox:425
+//line page.gox:427
 							__e = __c.Set("id", "path"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 							__e = __c.Text("c1"); if __e != nil { return }
@@ -1021,7 +1023,7 @@ func pageC(b doors.Source[PathC]) gox.Elem {
 					} else  {
 						__e = __c.Init("div"); if __e != nil { return }
 						{
-//line page.gox:427
+//line page.gox:429
 							__e = __c.Set("id", "path"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 							__e = __c.Text("c2"); if __e != nil { return }
@@ -1029,12 +1031,12 @@ func pageC(b doors.Source[PathC]) gox.Elem {
 						__e = __c.Close(); if __e != nil { return }
 					}
 				return })
-//line page.gox:429
-			})); if __e != nil { return }
 //line page.gox:431
+			})); if __e != nil { return }
+//line page.gox:433
 				__e = (doors.ALink{
 				Model: PathC{
-					PathC1: true,
+					V: VariantC1,
 				},
 			}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
@@ -1045,33 +1047,33 @@ func pageC(b doors.Source[PathC]) gox.Elem {
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })); if __e != nil { return }
-//line page.gox:437
+//line page.gox:439
 				__e = (doors.ALink{
 				Model: PathC{
-					PathC2: true,
+					V: VariantC2,
 				},
 			}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("a"); if __e != nil { return }
 					{
-//line page.gox:441
+//line page.gox:443
 						__e = __c.Set("id", "c2"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("c2"); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })); if __e != nil { return }
-//line page.gox:443
+//line page.gox:445
 				__e = (doors.AClick{
 				On: func(ctx context.Context, r doors.RequestEvent[doors.PointerEvent]) bool {
-					doors.Call(ctx, doors.ActionLocationReplace{Model: PathC{PathC2: true}})
+					doors.Call(ctx, doors.ActionLocationReplace{Model: PathC{V: VariantC2}})
 					return true
 				},
 			}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("button"); if __e != nil { return }
 					{
-//line page.gox:448
+//line page.gox:450
 						__e = __c.Set("id", "replace"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("replace"); if __e != nil { return }
@@ -1080,14 +1082,14 @@ func pageC(b doors.Source[PathC]) gox.Elem {
 				return })); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line page.gox:449
+//line page.gox:451
 					__e = __c.Set("id", "marker"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line page.gox:449
+//line page.gox:451
 					__e = __c.Any(doors.IDRand()); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
-//line page.gox:451
+//line page.gox:453
 				__e = (doors.AClick{
 				On: func(ctx context.Context, r doors.RequestEvent[doors.PointerEvent]) bool {
 					doors.Call(ctx, doors.ActionLocationReload{})
@@ -1097,14 +1099,14 @@ func pageC(b doors.Source[PathC]) gox.Elem {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("button"); if __e != nil { return }
 					{
-//line page.gox:456
+//line page.gox:458
 						__e = __c.Set("id", "reload"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("reload"); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })); if __e != nil { return }
-//line page.gox:458
+//line page.gox:460
 				__e = (doors.AClick{
 				On: func(ctx context.Context, r doors.RequestEvent[doors.PointerEvent]) bool {
 					r.After(doors.ActionLocationAssign{Model: PathB{}})
@@ -1114,14 +1116,14 @@ func pageC(b doors.Source[PathC]) gox.Elem {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("button"); if __e != nil { return }
 					{
-//line page.gox:463
+//line page.gox:465
 						__e = __c.Set("id", "assign_after"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("assign_after"); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })); if __e != nil { return }
-//line page.gox:465
+//line page.gox:467
 				__e = (doors.AClick{
 				On: func(ctx context.Context, r doors.RequestEvent[doors.PointerEvent]) bool {
 					r.After(doors.ActionLocationReplace{Model: PathB{}})
@@ -1131,14 +1133,14 @@ func pageC(b doors.Source[PathC]) gox.Elem {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("button"); if __e != nil { return }
 					{
-//line page.gox:470
+//line page.gox:472
 						__e = __c.Set("id", "replace_after"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("replace_after"); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })); if __e != nil { return }
-//line page.gox:472
+//line page.gox:474
 				__e = (doors.AClick{
 				On: func(ctx context.Context, r doors.RequestEvent[doors.PointerEvent]) bool {
 					r.After(doors.ActionLocationReload{})
@@ -1148,7 +1150,7 @@ func pageC(b doors.Source[PathC]) gox.Elem {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("button"); if __e != nil { return }
 					{
-//line page.gox:477
+//line page.gox:479
 						__e = __c.Set("id", "reload_after"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("reload_after"); if __e != nil { return }
@@ -1160,10 +1162,10 @@ func pageC(b doors.Source[PathC]) gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line page.gox:480
+//line page.gox:482
 }
 
-//line page.gox:482
+//line page.gox:484
 func routerBeamDocument() gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
@@ -1173,7 +1175,7 @@ func routerBeamDocument() gox.Elem {
 			__e = __c.Init("body"); if __e != nil { return }
 			{
 				__e = __c.Submit(); if __e != nil { return }
-//line page.gox:485
+//line page.gox:487
 				__e = __c.Any(doors.Route(
 				doors.RouteBeamModel[PathCrossA](doors.RouteBeam(beamCrossAContent)),
 				doors.RouteBeamModel[PathCrossB](doors.RouteBeam(beamCrossBContent)),
@@ -1184,29 +1186,29 @@ func routerBeamDocument() gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line page.gox:492
+//line page.gox:494
 }
 
-//line page.gox:494
+//line page.gox:496
 func beamCrossAContent(b doors.Beam[PathCrossA]) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
 		__e = __c.Init("div"); if __e != nil { return }
 		{
-//line page.gox:495
+//line page.gox:497
 			__e = __c.Set("id", "instance-id"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
-//line page.gox:495
+//line page.gox:497
 			__e = __c.Any(doors.InstanceID(ctx)); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
-//line page.gox:496
+//line page.gox:498
 		__e = __c.Any(b.Bind(func(path PathCrossA) gox.Elem {
 		return gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line page.gox:497
+//line page.gox:499
 				__e = __c.Set("id", "route-name"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Text("cross-a"); if __e != nil { return }
@@ -1214,21 +1216,19 @@ func beamCrossAContent(b doors.Beam[PathCrossA]) gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line page.gox:498
+//line page.gox:500
 				__e = __c.Set("id", "route-model"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line page.gox:498
-				__e = __c.Any(fmt.Sprint(path.Path)); if __e != nil { return }
+//line page.gox:500
+				__e = __c.Any(fmt.Sprint(path.V)); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
 		return })
-//line page.gox:499
+//line page.gox:501
 	})); if __e != nil { return }
-//line page.gox:500
+//line page.gox:502
 		__e = (doors.ALink{
-		Model: PathCrossB{
-			Path: true,
-		},
+		Model: PathCrossB{},
 	}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("a"); if __e != nil { return }
@@ -1275,7 +1275,7 @@ func beamCrossBContent(b doors.Beam[PathCrossB]) gox.Elem {
 				__e = __c.Set("id", "route-model"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 //line page.gox:511
-				__e = __c.Any(fmt.Sprint(path.Path)); if __e != nil { return }
+				__e = __c.Any(fmt.Sprint(path.V)); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
 		return })
@@ -1283,14 +1283,12 @@ func beamCrossBContent(b doors.Beam[PathCrossB]) gox.Elem {
 	})); if __e != nil { return }
 //line page.gox:513
 		__e = (doors.ALink{
-		Model: PathCrossA{
-			Path: true,
-		},
+		Model: PathCrossA{},
 	}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("a"); if __e != nil { return }
 			{
-//line page.gox:517
+//line page.gox:515
 				__e = __c.Set("id", "beam-cross-prev"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Text("beam-cross-prev"); if __e != nil { return }
@@ -1298,28 +1296,28 @@ func beamCrossBContent(b doors.Beam[PathCrossB]) gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 		return })); if __e != nil { return }
 	return })
-//line page.gox:518
+//line page.gox:516
 }
 
-//line page.gox:520
+//line page.gox:518
 func routeDefault404() gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
-//line page.gox:521
+//line page.gox:519
 		__e = __c.Any(doors.Status(404)); if __e != nil { return }
 		__e = __c.Init("div"); if __e != nil { return }
 		{
-//line page.gox:522
+//line page.gox:520
 			__e = __c.Set("id", "route-name"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
 			__e = __c.Text("default"); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line page.gox:523
+//line page.gox:521
 }
 
-//line page.gox:525
+//line page.gox:523
 func routerLensCrossDocument() gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
@@ -1329,7 +1327,7 @@ func routerLensCrossDocument() gox.Elem {
 			__e = __c.Init("body"); if __e != nil { return }
 			{
 				__e = __c.Submit(); if __e != nil { return }
-//line page.gox:528
+//line page.gox:526
 				__e = __c.Any(doors.Route(
 				doors.RouteModel[PathCrossA](doors.RouteSource(crossAContent)),
 				doors.RouteModel[PathCrossB](doors.RouteSource(crossBContent)),
@@ -1340,32 +1338,30 @@ func routerLensCrossDocument() gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line page.gox:535
+//line page.gox:533
 }
 
-//line page.gox:537
+//line page.gox:535
 func crossAContent(l doors.Source[PathCrossA]) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
 		__e = __c.Init("div"); if __e != nil { return }
 		{
-//line page.gox:538
+//line page.gox:536
 			__e = __c.Set("id", "instance-id"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
-//line page.gox:538
+//line page.gox:536
 			__e = __c.Any(doors.InstanceID(ctx)); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
-//line page.gox:539
+//line page.gox:537
 		__e = (doors.ALink{
-		Model: PathCrossB{
-			Path: true,
-		},
+		Model: PathCrossB{},
 	}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("a"); if __e != nil { return }
 			{
-//line page.gox:543
+//line page.gox:539
 				__e = __c.Set("id", "cross-next"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Text("cross-next"); if __e != nil { return }
@@ -1373,32 +1369,32 @@ func crossAContent(l doors.Source[PathCrossA]) gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 		return })); if __e != nil { return }
 	return })
-//line page.gox:544
+//line page.gox:540
 }
 
-//line page.gox:546
+//line page.gox:542
 func crossBContent(l doors.Source[PathCrossB]) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
 		__e = __c.Init("div"); if __e != nil { return }
 		{
-//line page.gox:547
+//line page.gox:543
 			__e = __c.Set("id", "instance-id"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
-//line page.gox:547
+//line page.gox:543
 			__e = __c.Any(doors.InstanceID(ctx)); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
 		__e = __c.Init("div"); if __e != nil { return }
 		{
-//line page.gox:548
+//line page.gox:544
 			__e = __c.Set("id", "page-name"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
 			__e = __c.Text("cross-b"); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line page.gox:549
+//line page.gox:545
 }
 
 type CustomRoute struct {
@@ -1447,7 +1443,7 @@ func customRouteBeam(b doors.Beam[doors.Location]) doors.Beam[CustomRoute] {
 	return doors.DeriveBeam(b, getCustomRoute)
 }
 
-//line page.gox:597
+//line page.gox:593
 func routerCombinedLensDocument() gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
@@ -1457,7 +1453,7 @@ func routerCombinedLensDocument() gox.Elem {
 			__e = __c.Init("body"); if __e != nil { return }
 			{
 				__e = __c.Submit(); if __e != nil { return }
-//line page.gox:600
+//line page.gox:596
 				__e = __c.Any(doors.Route(
 				doors.RouteModel[PathCrossA](doors.RouteSource(combinedAContent)),
 				doors.RouteMatch(matchCustomRoute, doors.RouteDerive(customRouteSource, doors.RouteSource(combinedCustomContent))),
@@ -1475,31 +1471,31 @@ func routerCombinedLensDocument() gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line page.gox:614
+//line page.gox:610
 }
 
-//line page.gox:616
+//line page.gox:612
 func combinedAContent(l doors.Source[PathCrossA]) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
 		__e = __c.Init("div"); if __e != nil { return }
 		{
-//line page.gox:617
+//line page.gox:613
 			__e = __c.Set("id", "instance-id"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
-//line page.gox:617
+//line page.gox:613
 			__e = __c.Any(doors.InstanceID(ctx)); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
 		__e = __c.Init("div"); if __e != nil { return }
 		{
-//line page.gox:618
+//line page.gox:614
 			__e = __c.Set("id", "route-name"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
 			__e = __c.Text("model-a"); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
-//line page.gox:619
+//line page.gox:615
 		__e = (doors.ALink{
 		Model: CustomRoute{
 			ID: "hello world/one",
@@ -1509,21 +1505,20 @@ func combinedAContent(l doors.Source[PathCrossA]) gox.Elem {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("a"); if __e != nil { return }
 			{
-//line page.gox:624
+//line page.gox:620
 				__e = __c.Set("id", "model-to-custom"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Text("model-to-custom"); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
 		return })); if __e != nil { return }
-//line page.gox:626
+//line page.gox:622
 		tag := "from-model"
 	page := 3
 
-//line page.gox:629
+//line page.gox:625
 		__e = (doors.ALink{
 		Model: PathQuery{
-			Path: true,
 			Tag: &tag,
 			Page: &page,
 		},
@@ -1531,14 +1526,14 @@ func combinedAContent(l doors.Source[PathCrossA]) gox.Elem {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("a"); if __e != nil { return }
 			{
-//line page.gox:635
+//line page.gox:630
 				__e = __c.Set("id", "model-to-query"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Text("model-to-query"); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
 		return })); if __e != nil { return }
-//line page.gox:636
+//line page.gox:631
 		__e = (doors.ALink{
 		Model: doors.Location{
 			Segments: []string{"raw"},
@@ -1548,7 +1543,7 @@ func combinedAContent(l doors.Source[PathCrossA]) gox.Elem {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("a"); if __e != nil { return }
 			{
-//line page.gox:641
+//line page.gox:636
 				__e = __c.Set("id", "model-to-raw"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Text("model-to-raw"); if __e != nil { return }
@@ -1556,29 +1551,29 @@ func combinedAContent(l doors.Source[PathCrossA]) gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 		return })); if __e != nil { return }
 	return })
-//line page.gox:642
+//line page.gox:637
 }
 
-//line page.gox:644
+//line page.gox:639
 func combinedCustomContent(l doors.Source[CustomRoute]) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
 		__e = __c.Init("div"); if __e != nil { return }
 		{
-//line page.gox:645
+//line page.gox:640
 			__e = __c.Set("id", "instance-id"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
-//line page.gox:645
+//line page.gox:640
 			__e = __c.Any(doors.InstanceID(ctx)); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
-//line page.gox:646
+//line page.gox:641
 		__e = __c.Any(l.Bind(func(route CustomRoute) gox.Elem {
 		return gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line page.gox:647
+//line page.gox:642
 				__e = __c.Set("id", "route-name"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Text("custom"); if __e != nil { return }
@@ -1586,26 +1581,26 @@ func combinedCustomContent(l doors.Source[CustomRoute]) gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line page.gox:648
+//line page.gox:643
 				__e = __c.Set("id", "custom-id"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line page.gox:648
+//line page.gox:643
 				__e = __c.Any(route.ID); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line page.gox:649
+//line page.gox:644
 				__e = __c.Set("id", "custom-tab"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line page.gox:649
+//line page.gox:644
 				__e = __c.Any(route.Tab); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
 		return })
-//line page.gox:650
+//line page.gox:645
 	})); if __e != nil { return }
-//line page.gox:651
+//line page.gox:646
 		__e = (doors.ALink{
 		Model: CustomRoute{
 			ID: "next/child",
@@ -1615,21 +1610,20 @@ func combinedCustomContent(l doors.Source[CustomRoute]) gox.Elem {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("a"); if __e != nil { return }
 			{
-//line page.gox:656
+//line page.gox:651
 				__e = __c.Set("id", "custom-next"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Text("custom-next"); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
 		return })); if __e != nil { return }
-//line page.gox:658
+//line page.gox:653
 		tag := "from-custom"
 	page := 5
 
-//line page.gox:661
+//line page.gox:656
 		__e = (doors.ALink{
 		Model: PathQuery{
-			Path: true,
 			Tag: &tag,
 			Page: &page,
 		},
@@ -1637,14 +1631,14 @@ func combinedCustomContent(l doors.Source[CustomRoute]) gox.Elem {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("a"); if __e != nil { return }
 			{
-//line page.gox:667
+//line page.gox:661
 				__e = __c.Set("id", "custom-to-query"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Text("custom-to-query"); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
 		return })); if __e != nil { return }
-//line page.gox:668
+//line page.gox:662
 		__e = (doors.AClick{
 		On: func(ctx context.Context, r doors.RequestEvent[doors.PointerEvent]) bool {
 			l.Update(ctx, CustomRoute{
@@ -1657,7 +1651,7 @@ func combinedCustomContent(l doors.Source[CustomRoute]) gox.Elem {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("button"); if __e != nil { return }
 			{
-//line page.gox:676
+//line page.gox:670
 				__e = __c.Set("id", "custom-lens-write"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Text("custom-lens-write"); if __e != nil { return }
@@ -1665,29 +1659,29 @@ func combinedCustomContent(l doors.Source[CustomRoute]) gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 		return })); if __e != nil { return }
 	return })
-//line page.gox:677
+//line page.gox:671
 }
 
-//line page.gox:679
+//line page.gox:673
 func combinedQueryContent(l doors.Source[PathQuery]) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
 		__e = __c.Init("div"); if __e != nil { return }
 		{
-//line page.gox:680
+//line page.gox:674
 			__e = __c.Set("id", "instance-id"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
-//line page.gox:680
+//line page.gox:674
 			__e = __c.Any(doors.InstanceID(ctx)); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
-//line page.gox:681
+//line page.gox:675
 		__e = __c.Any(l.Bind(func(path PathQuery) gox.Elem {
 		return gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line page.gox:682
+//line page.gox:676
 				__e = __c.Set("id", "route-name"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Text("query"); if __e != nil { return }
@@ -1695,32 +1689,32 @@ func combinedQueryContent(l doors.Source[PathQuery]) gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line page.gox:683
+//line page.gox:677
 				__e = __c.Set("id", "tag"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line page.gox:684
+//line page.gox:678
 				if path.Tag != nil {
-//line page.gox:685
+//line page.gox:679
 					__e = __c.Any(*path.Tag); if __e != nil { return }
 				}
 			}
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line page.gox:688
+//line page.gox:682
 				__e = __c.Set("id", "page-value"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line page.gox:689
+//line page.gox:683
 				if path.Page != nil {
-//line page.gox:690
+//line page.gox:684
 					__e = __c.Any(fmt.Sprint(*path.Page)); if __e != nil { return }
 				}
 			}
 			__e = __c.Close(); if __e != nil { return }
 		return })
-//line page.gox:693
+//line page.gox:687
 	})); if __e != nil { return }
-//line page.gox:694
+//line page.gox:688
 		__e = (doors.ALink{
 		Model: doors.Location{
 			Segments: []string{"raw"},
@@ -1730,7 +1724,7 @@ func combinedQueryContent(l doors.Source[PathQuery]) gox.Elem {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("a"); if __e != nil { return }
 			{
-//line page.gox:699
+//line page.gox:693
 				__e = __c.Set("id", "query-to-raw"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Text("query-to-raw"); if __e != nil { return }
@@ -1738,29 +1732,29 @@ func combinedQueryContent(l doors.Source[PathQuery]) gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 		return })); if __e != nil { return }
 	return })
-//line page.gox:700
+//line page.gox:694
 }
 
-//line page.gox:702
+//line page.gox:696
 func combinedRawContent(l doors.Source[doors.Location]) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
 		__e = __c.Init("div"); if __e != nil { return }
 		{
-//line page.gox:703
+//line page.gox:697
 			__e = __c.Set("id", "instance-id"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
-//line page.gox:703
+//line page.gox:697
 			__e = __c.Any(doors.InstanceID(ctx)); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
-//line page.gox:704
+//line page.gox:698
 		__e = __c.Any(l.Bind(func(location doors.Location) gox.Elem {
 		return gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line page.gox:705
+//line page.gox:699
 				__e = __c.Set("id", "route-name"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Text("raw"); if __e != nil { return }
@@ -1768,26 +1762,24 @@ func combinedRawContent(l doors.Source[doors.Location]) gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line page.gox:706
+//line page.gox:700
 				__e = __c.Set("id", "raw-from"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line page.gox:706
+//line page.gox:700
 				__e = __c.Any(location.Query.Get("from")); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
 		return })
-//line page.gox:707
+//line page.gox:701
 	})); if __e != nil { return }
-//line page.gox:708
+//line page.gox:702
 		__e = (doors.ALink{
-		Model: PathCrossA{
-			Path: true,
-		},
+		Model: PathCrossA{},
 	}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("a"); if __e != nil { return }
 			{
-//line page.gox:712
+//line page.gox:704
 				__e = __c.Set("id", "raw-to-model"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Text("raw-to-model"); if __e != nil { return }
@@ -1795,10 +1787,10 @@ func combinedRawContent(l doors.Source[doors.Location]) gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 		return })); if __e != nil { return }
 	return })
-//line page.gox:713
+//line page.gox:705
 }
 
-//line page.gox:715
+//line page.gox:707
 func routerCombinedBeamDocument() gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
@@ -1808,7 +1800,7 @@ func routerCombinedBeamDocument() gox.Elem {
 			__e = __c.Init("body"); if __e != nil { return }
 			{
 				__e = __c.Submit(); if __e != nil { return }
-//line page.gox:718
+//line page.gox:710
 				__e = __c.Any(doors.Route(
 				doors.RouteBeamModel[PathCrossA](doors.RouteBeam(beamCrossAContent)),
 				doors.RouteBeamMatch(matchCustomRoute, doors.RouteBeamDerive(customRouteBeam, doors.RouteBeam(combinedCustomBeamContent))),
@@ -1820,29 +1812,29 @@ func routerCombinedBeamDocument() gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line page.gox:726
+//line page.gox:718
 }
 
-//line page.gox:728
+//line page.gox:720
 func combinedCustomBeamContent(b doors.Beam[CustomRoute]) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
 		__e = __c.Init("div"); if __e != nil { return }
 		{
-//line page.gox:729
+//line page.gox:721
 			__e = __c.Set("id", "instance-id"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
-//line page.gox:729
+//line page.gox:721
 			__e = __c.Any(doors.InstanceID(ctx)); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
-//line page.gox:730
+//line page.gox:722
 		__e = __c.Any(b.Bind(func(route CustomRoute) gox.Elem {
 		return gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line page.gox:731
+//line page.gox:723
 				__e = __c.Set("id", "route-name"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Text("custom-beam"); if __e != nil { return }
@@ -1850,26 +1842,26 @@ func combinedCustomBeamContent(b doors.Beam[CustomRoute]) gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line page.gox:732
+//line page.gox:724
 				__e = __c.Set("id", "custom-id"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line page.gox:732
+//line page.gox:724
 				__e = __c.Any(route.ID); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line page.gox:733
+//line page.gox:725
 				__e = __c.Set("id", "custom-tab"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line page.gox:733
+//line page.gox:725
 				__e = __c.Any(route.Tab); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
 		return })
-//line page.gox:734
+//line page.gox:726
 	})); if __e != nil { return }
-//line page.gox:735
+//line page.gox:727
 		__e = (doors.ALink{
 		Model: CustomRoute{
 			ID: "beam next",
@@ -1879,23 +1871,21 @@ func combinedCustomBeamContent(b doors.Beam[CustomRoute]) gox.Elem {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("a"); if __e != nil { return }
 			{
-//line page.gox:740
+//line page.gox:732
 				__e = __c.Set("id", "beam-custom-next"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Text("beam-custom-next"); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
 		return })); if __e != nil { return }
-//line page.gox:741
+//line page.gox:733
 		__e = (doors.ALink{
-		Model: PathCrossA{
-			Path: true,
-		},
+		Model: PathCrossA{},
 	}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("a"); if __e != nil { return }
 			{
-//line page.gox:745
+//line page.gox:735
 				__e = __c.Set("id", "beam-custom-to-model"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Text("beam-custom-to-model"); if __e != nil { return }
@@ -1903,29 +1893,29 @@ func combinedCustomBeamContent(b doors.Beam[CustomRoute]) gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 		return })); if __e != nil { return }
 	return })
-//line page.gox:746
+//line page.gox:736
 }
 
-//line page.gox:748
+//line page.gox:738
 func combinedQueryBeamContent(b doors.Beam[PathQuery]) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
 		__e = __c.Init("div"); if __e != nil { return }
 		{
-//line page.gox:749
+//line page.gox:739
 			__e = __c.Set("id", "instance-id"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
-//line page.gox:749
+//line page.gox:739
 			__e = __c.Any(doors.InstanceID(ctx)); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
-//line page.gox:750
+//line page.gox:740
 		__e = __c.Any(b.Bind(func(path PathQuery) gox.Elem {
 		return gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line page.gox:751
+//line page.gox:741
 				__e = __c.Set("id", "route-name"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Text("query-beam"); if __e != nil { return }
@@ -1933,24 +1923,24 @@ func combinedQueryBeamContent(b doors.Beam[PathQuery]) gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line page.gox:752
+//line page.gox:742
 				__e = __c.Set("id", "tag"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line page.gox:753
+//line page.gox:743
 				if path.Tag != nil {
-//line page.gox:754
+//line page.gox:744
 					__e = __c.Any(*path.Tag); if __e != nil { return }
 				}
 			}
 			__e = __c.Close(); if __e != nil { return }
 		return })
-//line page.gox:757
+//line page.gox:747
 	})); if __e != nil { return }
 	return })
-//line page.gox:758
+//line page.gox:748
 }
 
-//line page.gox:760
+//line page.gox:750
 func routeBindDocument() gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
@@ -1960,7 +1950,7 @@ func routeBindDocument() gox.Elem {
 			__e = __c.Init("body"); if __e != nil { return }
 			{
 				__e = __c.Submit(); if __e != nil { return }
-//line page.gox:763
+//line page.gox:753
 				__e = __c.Any(doors.Route(
 				doors.RouteBeamMatch(
 					matchCustomRoute,
@@ -1969,7 +1959,7 @@ func routeBindDocument() gox.Elem {
 							ctx := __c.Context(); _ = ctx
 							__e = __c.Init("div"); if __e != nil { return }
 							{
-//line page.gox:767
+//line page.gox:757
 								__e = __c.Set("id", "route-name"); if __e != nil { return }
 								__e = __c.Submit(); if __e != nil { return }
 								__e = __c.Text("derive-bind"); if __e != nil { return }
@@ -1977,24 +1967,24 @@ func routeBindDocument() gox.Elem {
 							__e = __c.Close(); if __e != nil { return }
 							__e = __c.Init("div"); if __e != nil { return }
 							{
-//line page.gox:768
+//line page.gox:758
 								__e = __c.Set("id", "custom-id"); if __e != nil { return }
 								__e = __c.Submit(); if __e != nil { return }
-//line page.gox:768
+//line page.gox:758
 								__e = __c.Any(route.ID); if __e != nil { return }
 							}
 							__e = __c.Close(); if __e != nil { return }
 							__e = __c.Init("div"); if __e != nil { return }
 							{
-//line page.gox:769
+//line page.gox:759
 								__e = __c.Set("id", "custom-tab"); if __e != nil { return }
 								__e = __c.Submit(); if __e != nil { return }
-//line page.gox:769
+//line page.gox:759
 								__e = __c.Any(route.Tab); if __e != nil { return }
 							}
 							__e = __c.Close(); if __e != nil { return }
 						return })
-//line page.gox:770
+//line page.gox:760
 					})),
 				),
 				doors.RouteMatch(
@@ -2006,7 +1996,7 @@ func routeBindDocument() gox.Elem {
 							ctx := __c.Context(); _ = ctx
 							__e = __c.Init("div"); if __e != nil { return }
 							{
-//line page.gox:777
+//line page.gox:767
 								__e = __c.Set("id", "route-name"); if __e != nil { return }
 								__e = __c.Submit(); if __e != nil { return }
 								__e = __c.Text("match-bind"); if __e != nil { return }
@@ -2014,25 +2004,25 @@ func routeBindDocument() gox.Elem {
 							__e = __c.Close(); if __e != nil { return }
 							__e = __c.Init("div"); if __e != nil { return }
 							{
-//line page.gox:778
+//line page.gox:768
 								__e = __c.Set("id", "match-path"); if __e != nil { return }
 								__e = __c.Submit(); if __e != nil { return }
-//line page.gox:778
+//line page.gox:768
 								__e = __c.Any(loc.Path()); if __e != nil { return }
 							}
 							__e = __c.Close(); if __e != nil { return }
 						return })
-//line page.gox:779
+//line page.gox:769
 					}),
 				),
 				doors.RouteBind(func(loc doors.Location) gox.Elem {
 					return gox.Elem(func(__c gox.Cursor) (__e error) {
 						ctx := __c.Context(); _ = ctx
-//line page.gox:782
+//line page.gox:772
 						__e = __c.Any(doors.Status(404)); if __e != nil { return }
 						__e = __c.Init("div"); if __e != nil { return }
 						{
-//line page.gox:783
+//line page.gox:773
 							__e = __c.Set("id", "route-name"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 							__e = __c.Text("default-bind"); if __e != nil { return }
@@ -2040,27 +2030,27 @@ func routeBindDocument() gox.Elem {
 						__e = __c.Close(); if __e != nil { return }
 						__e = __c.Init("div"); if __e != nil { return }
 						{
-//line page.gox:784
+//line page.gox:774
 							__e = __c.Set("id", "default-path"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
-//line page.gox:784
+//line page.gox:774
 							__e = __c.Any(loc.Path()); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
 					return })
-//line page.gox:785
+//line page.gox:775
 				}),
 			)); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line page.gox:787
+//line page.gox:777
 					__e = __c.Set("id", "instance-id"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line page.gox:787
+//line page.gox:777
 					__e = __c.Any(doors.InstanceID(ctx)); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
-//line page.gox:788
+//line page.gox:778
 				__e = (doors.ALink{
 				Model: CustomRoute{
 					ID: "bind-test",
@@ -2070,14 +2060,14 @@ func routeBindDocument() gox.Elem {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("a"); if __e != nil { return }
 					{
-//line page.gox:793
+//line page.gox:783
 						__e = __c.Set("id", "to-derive"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("to-derive"); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })); if __e != nil { return }
-//line page.gox:794
+//line page.gox:784
 				__e = (doors.ALink{
 				Model: doors.Location{
 					Segments: []string{"cross-a"},
@@ -2086,14 +2076,14 @@ func routeBindDocument() gox.Elem {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("a"); if __e != nil { return }
 					{
-//line page.gox:798
+//line page.gox:788
 						__e = __c.Set("id", "to-match"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("to-match"); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })); if __e != nil { return }
-//line page.gox:799
+//line page.gox:789
 				__e = (doors.ALink{
 				Model: doors.Location{
 					Segments: []string{"unknown"},
@@ -2102,7 +2092,7 @@ func routeBindDocument() gox.Elem {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("a"); if __e != nil { return }
 					{
-//line page.gox:803
+//line page.gox:793
 						__e = __c.Set("id", "to-default"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("to-default"); if __e != nil { return }
@@ -2114,10 +2104,10 @@ func routeBindDocument() gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line page.gox:806
+//line page.gox:796
 }
 
-//line page.gox:808
+//line page.gox:798
 func pageHistoryReplace(b doors.Source[doors.Location]) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
@@ -2129,34 +2119,34 @@ func pageHistoryReplace(b doors.Source[doors.Location]) gox.Elem {
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line page.gox:811
+//line page.gox:801
 					__e = __c.Set("id", "instance-id"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line page.gox:811
+//line page.gox:801
 					__e = __c.Any(doors.InstanceID(ctx)); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
-//line page.gox:812
+//line page.gox:802
 				__e = __c.Any(b.Bind(func(l doors.Location) gox.Elem {
 				return gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("div"); if __e != nil { return }
 					{
-//line page.gox:813
+//line page.gox:803
 						__e = __c.Set("id", "path"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line page.gox:813
+//line page.gox:803
 						__e = __c.Any(l.String()); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })
-//line page.gox:814
+//line page.gox:804
 			})); if __e != nil { return }
-//line page.gox:816
-				locC1, _ := doors.NewLocation(PathC{PathC1: true})
-			locC2, _ := doors.NewLocation(PathC{PathC2: true})
+//line page.gox:806
+				locC1, _ := doors.NewLocation(PathC{V: VariantC1})
+			locC2, _ := doors.NewLocation(PathC{V: VariantC2})
 
-//line page.gox:819
+//line page.gox:809
 				__e = (doors.AClick{
 				On: func(ctx context.Context, r doors.RequestEvent[doors.PointerEvent]) bool {
 					b.Update(ctx, locC1)
@@ -2166,14 +2156,14 @@ func pageHistoryReplace(b doors.Source[doors.Location]) gox.Elem {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("button"); if __e != nil { return }
 					{
-//line page.gox:824
+//line page.gox:814
 						__e = __c.Set("id", "soft-assign"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("soft-assign"); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })); if __e != nil { return }
-//line page.gox:825
+//line page.gox:815
 				__e = (doors.AClick{
 				On: func(ctx context.Context, r doors.RequestEvent[doors.PointerEvent]) bool {
 					b.Update(doors.HistoryReplaceContext(ctx), locC2)
@@ -2183,7 +2173,7 @@ func pageHistoryReplace(b doors.Source[doors.Location]) gox.Elem {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("button"); if __e != nil { return }
 					{
-//line page.gox:830
+//line page.gox:820
 						__e = __c.Set("id", "soft-replace"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("soft-replace"); if __e != nil { return }
@@ -2195,7 +2185,7 @@ func pageHistoryReplace(b doors.Source[doors.Location]) gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line page.gox:833
+//line page.gox:823
 }
 
 type ReplaceStep int
@@ -2210,7 +2200,7 @@ type PathReplace struct {
 	Step ReplaceStep `/:"rep-a | rep-b | rep-c"`
 }
 
-//line page.gox:847
+//line page.gox:837
 func pageReplaceModel(s doors.Source[PathReplace]) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
@@ -2222,30 +2212,30 @@ func pageReplaceModel(s doors.Source[PathReplace]) gox.Elem {
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line page.gox:850
+//line page.gox:840
 					__e = __c.Set("id", "instance-id"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line page.gox:850
+//line page.gox:840
 					__e = __c.Any(doors.InstanceID(ctx)); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
-//line page.gox:851
+//line page.gox:841
 				__e = __c.Any(s.Bind(func(p PathReplace) gox.Elem {
 				return gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("div"); if __e != nil { return }
 					{
-//line page.gox:852
+//line page.gox:842
 						__e = __c.Set("id", "step"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line page.gox:852
+//line page.gox:842
 						__e = __c.Any(fmt.Sprint(int(p.Step))); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })
-//line page.gox:853
+//line page.gox:843
 			})); if __e != nil { return }
-//line page.gox:854
+//line page.gox:844
 				__e = (doors.AClick{
 				On: func(ctx context.Context, r doors.RequestEvent[doors.PointerEvent]) bool {
 					s.Update(ctx, PathReplace{Step: ReplaceB})
@@ -2255,14 +2245,14 @@ func pageReplaceModel(s doors.Source[PathReplace]) gox.Elem {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("button"); if __e != nil { return }
 					{
-//line page.gox:859
+//line page.gox:849
 						__e = __c.Set("id", "pm-push"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("pm-push"); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })); if __e != nil { return }
-//line page.gox:860
+//line page.gox:850
 				__e = (doors.AClick{
 				On: func(ctx context.Context, r doors.RequestEvent[doors.PointerEvent]) bool {
 					s.Update(doors.HistoryReplaceContext(ctx), PathReplace{Step: ReplaceC})
@@ -2272,14 +2262,14 @@ func pageReplaceModel(s doors.Source[PathReplace]) gox.Elem {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("button"); if __e != nil { return }
 					{
-//line page.gox:865
+//line page.gox:855
 						__e = __c.Set("id", "pm-replace"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("pm-replace"); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })); if __e != nil { return }
-//line page.gox:866
+//line page.gox:856
 				__e = (doors.AClick{
 				On: func(ctx context.Context, r doors.RequestEvent[doors.PointerEvent]) bool {
 					s.Mutate(doors.HistoryReplaceContext(ctx), func(p PathReplace) PathReplace {
@@ -2292,7 +2282,7 @@ func pageReplaceModel(s doors.Source[PathReplace]) gox.Elem {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("button"); if __e != nil { return }
 					{
-//line page.gox:874
+//line page.gox:864
 						__e = __c.Set("id", "pm-replace-mutate"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("pm-replace-mutate"); if __e != nil { return }
@@ -2304,7 +2294,7 @@ func pageReplaceModel(s doors.Source[PathReplace]) gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line page.gox:877
+//line page.gox:867
 }
 
 type LinkStep int
@@ -2319,7 +2309,7 @@ type PathLink struct {
 	Step LinkStep `/:"la | lb | lc"`
 }
 
-//line page.gox:891
+//line page.gox:881
 func pageLinkNav(s doors.Source[PathLink]) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
@@ -2331,44 +2321,44 @@ func pageLinkNav(s doors.Source[PathLink]) gox.Elem {
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line page.gox:894
+//line page.gox:884
 					__e = __c.Set("id", "instance-id"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line page.gox:894
+//line page.gox:884
 					__e = __c.Any(doors.InstanceID(ctx)); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
-//line page.gox:895
+//line page.gox:885
 				__e = __c.Any(s.Bind(func(p PathLink) gox.Elem {
 				return gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("div"); if __e != nil { return }
 					{
-//line page.gox:896
+//line page.gox:886
 						__e = __c.Set("id", "step"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line page.gox:896
+//line page.gox:886
 						__e = __c.Any(fmt.Sprint(int(p.Step))); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })
-//line page.gox:897
+//line page.gox:887
 			})); if __e != nil { return }
-//line page.gox:898
+//line page.gox:888
 				__e = (doors.ALink{
 				Model: PathLink{Step: LinkB},
 			}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("a"); if __e != nil { return }
 					{
-//line page.gox:900
+//line page.gox:890
 						__e = __c.Set("id", "push-b"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("push-b"); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })); if __e != nil { return }
-//line page.gox:901
+//line page.gox:891
 				__e = (doors.ALink{
 				Model: PathLink{Step: LinkC},
 				HistoryReplace: true,
@@ -2376,14 +2366,14 @@ func pageLinkNav(s doors.Source[PathLink]) gox.Elem {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("a"); if __e != nil { return }
 					{
-//line page.gox:904
+//line page.gox:894
 						__e = __c.Set("id", "replace-c"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("replace-c"); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })); if __e != nil { return }
-//line page.gox:905
+//line page.gox:895
 				__e = (doors.ALink{
 				Model: PathLink{Step: LinkA},
 				HistoryReplace: true,
@@ -2391,14 +2381,14 @@ func pageLinkNav(s doors.Source[PathLink]) gox.Elem {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("a"); if __e != nil { return }
 					{
-//line page.gox:908
+//line page.gox:898
 						__e = __c.Set("id", "replace-self"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("replace-self"); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })); if __e != nil { return }
-//line page.gox:909
+//line page.gox:899
 				__e = (doors.ALink{
 				Model: PathLink{Step: LinkA},
 				Fragment: "sec",
@@ -2407,7 +2397,7 @@ func pageLinkNav(s doors.Source[PathLink]) gox.Elem {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("a"); if __e != nil { return }
 					{
-//line page.gox:913
+//line page.gox:903
 						__e = __c.Set("id", "replace-hash"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("replace-hash"); if __e != nil { return }
@@ -2416,9 +2406,9 @@ func pageLinkNav(s doors.Source[PathLink]) gox.Elem {
 				return })); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line page.gox:914
+//line page.gox:904
 					__e = __c.Set("id", "sec"); if __e != nil { return }
-//line page.gox:914
+//line page.gox:904
 					__e = __c.Set("style", "margin-top: 3000px"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
 					__e = __c.Text("sec"); if __e != nil { return }
@@ -2429,14 +2419,14 @@ func pageLinkNav(s doors.Source[PathLink]) gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line page.gox:917
+//line page.gox:907
 }
 
-//line page.gox:919
+//line page.gox:909
 func pageLastSeen(b doors.Source[doors.Location]) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
-//line page.gox:921
+//line page.gox:911
 		result := doors.NewSource("")
 
 		__e = __c.Init("html"); if __e != nil { return }
@@ -2447,30 +2437,30 @@ func pageLastSeen(b doors.Source[doors.Location]) gox.Elem {
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line page.gox:925
+//line page.gox:915
 					__e = __c.Set("id", "instance-id"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line page.gox:925
+//line page.gox:915
 					__e = __c.Any(doors.InstanceID(ctx)); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
-//line page.gox:926
+//line page.gox:916
 				__e = __c.Any(result.Bind(func(s string) gox.Elem {
 				return gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("div"); if __e != nil { return }
 					{
-//line page.gox:927
+//line page.gox:917
 						__e = __c.Set("id", "result"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
-//line page.gox:927
+//line page.gox:917
 						__e = __c.Any(s); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })
-//line page.gox:928
+//line page.gox:918
 			})); if __e != nil { return }
-//line page.gox:929
+//line page.gox:919
 				__e = (doors.AClick{
 				On: func(ctx context.Context, r doors.RequestEvent[doors.PointerEvent]) bool {
 					now := time.Now()
@@ -2488,7 +2478,7 @@ func pageLastSeen(b doors.Source[doors.Location]) gox.Elem {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("button"); if __e != nil { return }
 					{
-//line page.gox:942
+//line page.gox:932
 						__e = __c.Set("id", "check"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("check"); if __e != nil { return }
@@ -2500,7 +2490,7 @@ func pageLastSeen(b doors.Source[doors.Location]) gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line page.gox:945
+//line page.gox:935
 }
 
 type NestSection int
@@ -2532,7 +2522,7 @@ func nestTab(s doors.Source[PathNest]) doors.Source[string] {
 	})
 }
 
-//line page.gox:976
+//line page.gox:966
 func routeNestDocument() gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
@@ -2544,10 +2534,10 @@ func routeNestDocument() gox.Elem {
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Init("main"); if __e != nil { return }
 				{
-//line page.gox:979
+//line page.gox:969
 					__e = __c.Set("id", "routes"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line page.gox:980
+//line page.gox:970
 					__e = __c.Any(doors.Route(
 					doors.RouteModel[PathNest](
 						doors.RouteMatch(nestSection(NestHome), doors.RouteBind(func(p PathNest) gox.Elem {
@@ -2555,15 +2545,15 @@ func routeNestDocument() gox.Elem {
 								ctx := __c.Context(); _ = ctx
 								__e = __c.Init("div"); if __e != nil { return }
 								{
-//line page.gox:983
+//line page.gox:973
 									__e = __c.Set("id", "nest-name"); if __e != nil { return }
 									__e = __c.Submit(); if __e != nil { return }
-//line page.gox:983
+//line page.gox:973
 									__e = __c.Many("home", p.Q); if __e != nil { return }
 								}
 								__e = __c.Close(); if __e != nil { return }
 							return })
-//line page.gox:984
+//line page.gox:974
 						})),
 						doors.RouteMatch(
 							nestSection(NestSettings),
@@ -2573,25 +2563,25 @@ func routeNestDocument() gox.Elem {
 									ctx := __c.Context(); _ = ctx
 									__e = __c.Init("div"); if __e != nil { return }
 									{
-//line page.gox:989
+//line page.gox:979
 										__e = __c.Set("id", "nest-name"); if __e != nil { return }
 										__e = __c.Submit(); if __e != nil { return }
 										__e = __c.Text("profile"); if __e != nil { return }
 									}
 									__e = __c.Close(); if __e != nil { return }
-//line page.gox:989
+//line page.gox:979
 								return }))),
 								doors.RouteValue("team", doors.RouteComp[string](gox.Elem(func(__c gox.Cursor) (__e error) {
 									ctx := __c.Context(); _ = ctx
 									__e = __c.Init("div"); if __e != nil { return }
 									{
-//line page.gox:990
+//line page.gox:980
 										__e = __c.Set("id", "nest-name"); if __e != nil { return }
 										__e = __c.Submit(); if __e != nil { return }
 										__e = __c.Text("team"); if __e != nil { return }
 									}
 									__e = __c.Close(); if __e != nil { return }
-//line page.gox:990
+//line page.gox:980
 								return }))),
 							),
 						),
@@ -2601,92 +2591,92 @@ func routeNestDocument() gox.Elem {
 						ctx := __c.Context(); _ = ctx
 						__e = __c.Init("div"); if __e != nil { return }
 						{
-//line page.gox:995
+//line page.gox:985
 							__e = __c.Set("id", "nest-name"); if __e != nil { return }
 							__e = __c.Submit(); if __e != nil { return }
 							__e = __c.Text("not found"); if __e != nil { return }
 						}
 						__e = __c.Close(); if __e != nil { return }
-//line page.gox:995
+//line page.gox:985
 					return })),
 				)); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
 				__e = __c.Init("div"); if __e != nil { return }
 				{
-//line page.gox:998
+//line page.gox:988
 					__e = __c.Set("id", "instance-id"); if __e != nil { return }
 					__e = __c.Submit(); if __e != nil { return }
-//line page.gox:998
+//line page.gox:988
 					__e = __c.Any(doors.InstanceID(ctx)); if __e != nil { return }
 				}
 				__e = __c.Close(); if __e != nil { return }
-//line page.gox:999
+//line page.gox:989
 				__e = (doors.ALink{Model: PathNest{Section: NestHome}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("a"); if __e != nil { return }
 					{
-//line page.gox:999
+//line page.gox:989
 						__e = __c.Set("id", "to-home"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("to-home"); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })); if __e != nil { return }
-//line page.gox:1000
+//line page.gox:990
 				__e = (doors.ALink{Model: PathNest{Section: NestHome, Q: "x"}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("a"); if __e != nil { return }
 					{
-//line page.gox:1000
+//line page.gox:990
 						__e = __c.Set("id", "to-home-q"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("to-home-q"); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })); if __e != nil { return }
-//line page.gox:1001
+//line page.gox:991
 				__e = (doors.ALink{Model: PathNest{Section: NestSettings, Tab: "profile"}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("a"); if __e != nil { return }
 					{
-//line page.gox:1001
+//line page.gox:991
 						__e = __c.Set("id", "to-profile"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("to-profile"); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })); if __e != nil { return }
-//line page.gox:1002
+//line page.gox:992
 				__e = (doors.ALink{Model: PathNest{Section: NestSettings, Tab: "team"}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("a"); if __e != nil { return }
 					{
-//line page.gox:1002
+//line page.gox:992
 						__e = __c.Set("id", "to-team"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("to-team"); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })); if __e != nil { return }
-//line page.gox:1003
+//line page.gox:993
 				__e = (doors.ALink{Model: PathNest{Section: NestSettings, Tab: "audit"}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("a"); if __e != nil { return }
 					{
-//line page.gox:1003
+//line page.gox:993
 						__e = __c.Set("id", "to-audit"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("to-audit"); if __e != nil { return }
 					}
 					__e = __c.Close(); if __e != nil { return }
 				return })); if __e != nil { return }
-//line page.gox:1004
+//line page.gox:994
 				__e = (doors.ALink{Model: PathNest{Section: NestEdit}}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 					ctx := __c.Context(); _ = ctx
 					__e = __c.Init("a"); if __e != nil { return }
 					{
-//line page.gox:1004
+//line page.gox:994
 						__e = __c.Set("id", "to-edit"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("to-edit"); if __e != nil { return }
@@ -2698,16 +2688,16 @@ func routeNestDocument() gox.Elem {
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line page.gox:1007
+//line page.gox:997
 }
 
-//line page.gox:1009
+//line page.gox:999
 func nestEdit(s doors.Source[PathNest]) gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
 		__e = __c.Init("div"); if __e != nil { return }
 		{
-//line page.gox:1010
+//line page.gox:1000
 			__e = __c.Set("id", "nest-name"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
 			__e = __c.Text("edit"); if __e != nil { return }
@@ -2715,27 +2705,27 @@ func nestEdit(s doors.Source[PathNest]) gox.Elem {
 		__e = __c.Close(); if __e != nil { return }
 		__e = __c.InitVoid("input"); if __e != nil { return }
 		{
-//line page.gox:1011
+//line page.gox:1001
 			__e = __c.Set("id", "nest-input"); if __e != nil { return }
 		}
 		__e = __c.Submit(); if __e != nil { return }
-//line page.gox:1012
+//line page.gox:1002
 		__e = __c.Any(s.Bind(func(p PathNest) gox.Elem {
 		return gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("div"); if __e != nil { return }
 			{
-//line page.gox:1013
+//line page.gox:1003
 				__e = __c.Set("id", "nest-q"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
-//line page.gox:1013
+//line page.gox:1003
 				__e = __c.Any(p.Q); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
 		return })
-//line page.gox:1014
+//line page.gox:1004
 	})); if __e != nil { return }
-//line page.gox:1015
+//line page.gox:1005
 		__e = (doors.AClick{
 		On: func(ctx context.Context, r doors.RequestEvent[doors.PointerEvent]) bool {
 			s.Mutate(ctx, func(p PathNest) PathNest {
@@ -2748,14 +2738,14 @@ func nestEdit(s doors.Source[PathNest]) gox.Elem {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("button"); if __e != nil { return }
 			{
-//line page.gox:1023
+//line page.gox:1013
 				__e = __c.Set("id", "nest-write-q"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Text("nest-write-q"); if __e != nil { return }
 			}
 			__e = __c.Close(); if __e != nil { return }
 		return })); if __e != nil { return }
-//line page.gox:1024
+//line page.gox:1014
 		__e = (doors.AClick{
 		On: func(ctx context.Context, r doors.RequestEvent[doors.PointerEvent]) bool {
 			s.Update(ctx, PathNest{Section: NestSettings, Tab: "team"})
@@ -2765,7 +2755,7 @@ func nestEdit(s doors.Source[PathNest]) gox.Elem {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("button"); if __e != nil { return }
 			{
-//line page.gox:1029
+//line page.gox:1019
 				__e = __c.Set("id", "nest-write-team"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Text("nest-write-team"); if __e != nil { return }
@@ -2773,5 +2763,5 @@ func nestEdit(s doors.Source[PathNest]) gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 		return })); if __e != nil { return }
 	return })
-//line page.gox:1030
+//line page.gox:1020
 }

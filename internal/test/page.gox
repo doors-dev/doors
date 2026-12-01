@@ -34,11 +34,17 @@ func (f *Beam) setBeam(b PathLens) {
 }
 
 type Path struct {
-	Vh bool `path:""`
-	Vs bool `path:"/s"`
-	Vp bool `path:"/s/:P"`
+	V Variant `/:" | s | s/:P"`
 	P string
 }
+
+type Variant int
+
+const (
+	Vh Variant = iota
+	Vs
+	Vp
+)
 
 type Fragment interface {
 	setBeam(b PathLens)

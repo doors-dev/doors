@@ -37,11 +37,17 @@ func (f *Beam) setBeam(b PathLens) {
 }
 
 type Path struct {
-	Vh bool `path:""`
-	Vs bool `path:"/s"`
-	Vp bool `path:"/s/:P"`
+	V Variant `/:" | s | s/:P"`
 	P string
 }
+
+type Variant int
+
+const (
+	Vh Variant = iota
+	Vs
+	Vp
+)
 
 type Fragment interface {
 	setBeam(b PathLens)
@@ -66,28 +72,28 @@ func (p *Page) head() gox.Elem {
 	return p.H(p.Source)
 }
 
-//line page.gox:66
+//line page.gox:72
 func (p *Page) content() gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
-//line page.gox:67
+//line page.gox:73
 		if p.F != nil {
-//line page.gox:69
+//line page.gox:75
 			p.F.setBeam(p.Source)
 
-//line page.gox:71
+//line page.gox:77
 			__e = __c.Any(p.F); if __e != nil { return }
 		}
 	return })
-//line page.gox:73
+//line page.gox:79
 }
 
-//line page.gox:75
+//line page.gox:81
 func (p *Page) Main() gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
-//line page.gox:76
+//line page.gox:82
 		__e = __c.Any(Document(p)); if __e != nil { return }
 	return })
-//line page.gox:77
+//line page.gox:83
 }

@@ -340,8 +340,8 @@ func (h *helperSession) Kill() {
 }
 
 type helperLocation struct {
-	Home bool   `path:"/home"`
-	Tag  string `query:"tag"`
+	V   int    `/:"home"`
+	Tag string `query:"tag"`
 }
 
 func helperContext(t *testing.T) (context.Context, *helperInstance) {
@@ -385,7 +385,7 @@ func TestUserHelpers(t *testing.T) {
 		t.Fatalf("unexpected session expire duration: %v", inst.expire)
 	}
 
-	location, err := NewLocation(helperLocation{Home: true, Tag: "x"})
+	location, err := NewLocation(helperLocation{Tag: "x"})
 	if err != nil {
 		t.Fatal(err)
 	}

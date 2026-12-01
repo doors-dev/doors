@@ -85,7 +85,7 @@ func (f *linkFragment) Main() gox.Elem {
 	})); if __e != nil { return }
 //line link_fragments.gox:48
 		__e = (doors.ALink{
-		Model: test.Path{Vp: true, P: "batched"},
+		Model: test.Path{V: test.Vp, P: "batched"},
 		Batch: true,
 	}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
@@ -100,7 +100,7 @@ func (f *linkFragment) Main() gox.Elem {
 		return })); if __e != nil { return }
 //line link_fragments.gox:52
 		__e = (doors.ALink{
-		Model: test.Path{Vp: true, P: "plain"},
+		Model: test.Path{V: test.Vp, P: "plain"},
 	}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("a"); if __e != nil { return }

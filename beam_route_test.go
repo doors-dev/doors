@@ -807,26 +807,26 @@ func (b *rtBig) String() string {
 }
 
 type rtPathA struct {
-	A bool `path:"/a"`
+	V int `/:"a"`
 }
 
 type rtPathB struct {
-	B bool `path:"/b"`
+	V int `/:"b"`
 }
 
 type rtPathItem struct {
-	Item bool `path:"/item/:ID"`
-	ID   int
-	Tab  string `query:"tab"`
+	V   int `/:"item/:ID"`
+	ID  int
+	Tab string `query:"tab"`
 }
 
 type rtPathName struct {
-	Item bool `path:"/item/:Name"`
+	V    int `/:"item/:Name"`
 	Name string
 }
 
 type rtPathSettings struct {
-	Settings bool `path:"/settings"`
+	V int `/:"settings"`
 }
 
 type rtPathBad struct {
@@ -834,7 +834,7 @@ type rtPathBad struct {
 }
 
 type rtPathQuery struct {
-	Q    bool    `path:"/q"`
+	V    int     `/:"q"`
 	Tag  *string `query:"tag"`
 	Page *int    `query:"page"`
 }
@@ -850,7 +850,7 @@ func (m rtPathQuery) String() string {
 	return tag + "|" + page
 }
 
-var rtItem1 = rtPathItem{Item: true, ID: 1}
+var rtItem1 = rtPathItem{ID: 1}
 
 // rtCustom is a hand-written location type for /item/:ID?tab=...
 type rtCustom struct {
@@ -2760,17 +2760,17 @@ func TestRouteIsolation(t *testing.T) {
 			uri  string
 			a, b string
 		}{
-			{h1, "/item/3", "SB={true 3 }", "A"},
-			{h2, "/item/30", "SB={true 3 }", "BIGITEM"},
+			{h1, "/item/3", "SB={0 3 }", "A"},
+			{h2, "/item/30", "SB={0 3 }", "BIGITEM"},
 			{h1, "/item/40", "BIGITEM", "BIGITEM"},
-			{h2, "/item/4", "BIGITEM", "SB={true 4 }"},
-			{h1, "/item/4", "SB={true 4 }", "SB={true 4 }"},
-			{h1, "/admin/zzz", "404", "SB={true 4 }"},
-			{h2, "/admin/item/3", "404", "ADMIN={true 3 }"},
-			{h1, "/admin/item/7", "ADMIN={true 7 }", "ADMIN={true 3 }"},
-			{h2, "/zzz", "ADMIN={true 7 }", "404"},
-			{h1, "/item/4", "SB={true 4 }", "404"},
-			{h2, "/item/5", "SB={true 4 }", "SB={true 5 }"},
+			{h2, "/item/4", "BIGITEM", "SB={0 4 }"},
+			{h1, "/item/4", "SB={0 4 }", "SB={0 4 }"},
+			{h1, "/admin/zzz", "404", "SB={0 4 }"},
+			{h2, "/admin/item/3", "404", "ADMIN={0 3 }"},
+			{h1, "/admin/item/7", "ADMIN={0 7 }", "ADMIN={0 3 }"},
+			{h2, "/zzz", "ADMIN={0 7 }", "404"},
+			{h1, "/item/4", "SB={0 4 }", "404"},
+			{h2, "/item/5", "SB={0 4 }", "SB={0 5 }"},
 		} {
 			at := fmt.Sprintf("step %d (%s): ", i, st.uri)
 			other := map[*rtHarness]*rtHarness{h1: h2, h2: h1}[st.h]
@@ -3322,11 +3322,11 @@ func TestRouteBursts(t *testing.T) {
 			uris []string
 			want string
 		}{
-			{[]string{"/a", "/item/1", "/zzz", "/item/2?tab=q", "/a", "/item/9"}, "ITEM={true 9 }"},
+			{[]string{"/a", "/item/1", "/zzz", "/item/2?tab=q", "/a", "/item/9"}, "ITEM={0 9 }"},
 			{[]string{"/item/1", "/item/2", "/item/3", "/zzz"}, "404"},
 			{[]string{"/zzz", "/item/4", "/a"}, "A"},
 			{[]string{"/a", "/b", "/a", "/b"}, "B"},
-			{[]string{"/item/5", "/item/5?tab=x", "/item/5"}, "ITEM={true 5 }"},
+			{[]string{"/item/5", "/item/5?tab=x", "/item/5"}, "ITEM={0 5 }"},
 		} {
 			h.settle(func(ctx context.Context) {
 				for _, uri := range sc.uris {
@@ -3727,14 +3727,14 @@ func TestRouteModelDecode(t *testing.T) {
 			routes: func(b bool, r *rtRec) []SourceRoute[Location] {
 				return []SourceRoute[Location]{rtModel[rtPathItem](b, rtBind[rtPathItem](r, "ITEM"))}
 			},
-			initial: "ITEM={true 5 x}",
+			initial: "ITEM={0 5 x}",
 			steps: []rtLocStep{
-				{uri: "/item/6", want: "ITEM={true 6 }"},
+				{uri: "/item/6", want: "ITEM={0 6 }"},
 				{uri: "/zzz", want: "", counts: rtN{"render:ITEM": 2, "clean:ITEM": 2}},
-				{uri: "/item/7?tab=q", want: "ITEM={true 7 q}"},
-				{uri: "/item/7?other=1&tab=q", want: "ITEM={true 7 q}", quiet: true},
-				{uri: "/item/7?tab=q&other=1", want: "ITEM={true 7 q}", quiet: true, same: true},
-				{uri: "/item/7", want: "ITEM={true 7 }", counts: rtN{"render:ITEM": 4, "clean:ITEM": 3}},
+				{uri: "/item/7?tab=q", want: "ITEM={0 7 q}"},
+				{uri: "/item/7?other=1&tab=q", want: "ITEM={0 7 q}", quiet: true},
+				{uri: "/item/7?tab=q&other=1", want: "ITEM={0 7 q}", quiet: true, same: true},
+				{uri: "/item/7", want: "ITEM={0 7 }", counts: rtN{"render:ITEM": 4, "clean:ITEM": 3}},
 			},
 		},
 		rtModelCase{
@@ -3748,8 +3748,8 @@ func TestRouteModelDecode(t *testing.T) {
 			},
 			initial: "ONE",
 			steps: []rtLocStep{
-				{uri: "/item/1?tab=x", want: "OTHER={true 1 x}", counts: rtN{"render:ONE": 1, "clean:ONE": 1, "render:OTHER": 1}},
-				{uri: "/item/2", want: "OTHER={true 2 }", counts: rtN{"render:OTHER": 2, "clean:OTHER": 1}},
+				{uri: "/item/1?tab=x", want: "OTHER={0 1 x}", counts: rtN{"render:ONE": 1, "clean:ONE": 1, "render:OTHER": 1}},
+				{uri: "/item/2", want: "OTHER={0 2 }", counts: rtN{"render:OTHER": 2, "clean:OTHER": 1}},
 				{uri: "/item/1", want: "ONE", counts: rtN{"render:ONE": 2, "clean:OTHER": 2}},
 				{uri: "/item/1?zz=9", want: "ONE", quiet: true, counts: rtN{"render:ONE": 2, "render:OTHER": 2}},
 			},
@@ -3969,15 +3969,15 @@ func TestRouteModelDeriveSkip(t *testing.T) {
 		},
 		initial: "404",
 		steps: []rtLocStep{
-			{uri: "/item/2?zz=1", want: "404", quiet: true, counts: rtN{"pred:p={true 2 }": 1}},
-			{uri: "/item/2?zz=2", want: "404", quiet: true, counts: rtN{"pred:p={true 2 }": 1}},
-			{uri: "/item/1", want: "ONE", counts: rtN{"pred:p={true 1 }": 1, "render:ONE": 1}},
-			{uri: "/item/1?zz=1", want: "ONE", quiet: true, counts: rtN{"pred:p={true 1 }": 1}},
-			{uri: "/item/1?zz=2&tab=", want: "ONE", quiet: true, counts: rtN{"pred:p={true 1 }": 1}},
-			{uri: "/item/1?tab=t", want: "ONE", quiet: true, counts: rtN{"pred:p={true 1 t}": 1, "render:ONE": 1}},
-			{uri: "/item/1?tab=t&zz=1", want: "ONE", quiet: true, counts: rtN{"pred:p={true 1 t}": 1}},
-			{uri: "/item/2", want: "404", counts: rtN{"pred:p={true 2 }": 3, "render:404": 2, "clean:ONE": 1}},
-			{uri: "/item/2?zz=3", want: "404", quiet: true, counts: rtN{"pred:p={true 2 }": 3}},
+			{uri: "/item/2?zz=1", want: "404", quiet: true, counts: rtN{"pred:p={0 2 }": 1}},
+			{uri: "/item/2?zz=2", want: "404", quiet: true, counts: rtN{"pred:p={0 2 }": 1}},
+			{uri: "/item/1", want: "ONE", counts: rtN{"pred:p={0 1 }": 1, "render:ONE": 1}},
+			{uri: "/item/1?zz=1", want: "ONE", quiet: true, counts: rtN{"pred:p={0 1 }": 1}},
+			{uri: "/item/1?zz=2&tab=", want: "ONE", quiet: true, counts: rtN{"pred:p={0 1 }": 1}},
+			{uri: "/item/1?tab=t", want: "ONE", quiet: true, counts: rtN{"pred:p={0 1 t}": 1, "render:ONE": 1}},
+			{uri: "/item/1?tab=t&zz=1", want: "ONE", quiet: true, counts: rtN{"pred:p={0 1 t}": 1}},
+			{uri: "/item/2", want: "404", counts: rtN{"pred:p={0 2 }": 3, "render:404": 2, "clean:ONE": 1}},
+			{uri: "/item/2?zz=3", want: "404", quiet: true, counts: rtN{"pred:p={0 2 }": 3}},
 		},
 	})
 }
@@ -4064,12 +4064,12 @@ func TestRouteModelDeepLens(t *testing.T) {
 		},
 		initial: "APP-ONE",
 		steps: []rtLocStep{
-			{uri: "/app/item/2", want: "APP-ITEM={true 2 }"},
-			{uri: "/app/admin/item/3", want: "ADMIN-ITEM={true 3 }"},
+			{uri: "/app/item/2", want: "APP-ITEM={0 2 }"},
+			{uri: "/app/admin/item/3", want: "ADMIN-ITEM={0 3 }"},
 			{uri: "/app/admin/a", want: "ADMIN-A"},
 			{uri: "/app/admin/a?x=1", want: "ADMIN-A", quiet: true},
 			{uri: "/app/admin/zzz", want: "admin404"},
-			{uri: "/app/admin/item/4", want: "ADMIN-ITEM={true 4 }"},
+			{uri: "/app/admin/item/4", want: "ADMIN-ITEM={0 4 }"},
 			{uri: "/app/a", want: "APP-A"},
 			{uri: "/app/item/1", want: "APP-ONE"},
 			{uri: "/app/zzz", want: "app404"},
@@ -4077,9 +4077,9 @@ func TestRouteModelDeepLens(t *testing.T) {
 			{uri: "/app/admin", want: "admin404"},
 			{uri: "/a", want: "A"},
 			{uri: "/zzz", want: "404"},
-			{uri: "/app/item/7", want: "APP-ITEM={true 7 }"},
-			{uri: "/app/item/7?tab=x", want: "APP-ITEM={true 7 x}"},
-			{uri: "/app/item/7?q=1&tab=x", want: "APP-ITEM={true 7 x}", quiet: true, counts: rtN{
+			{uri: "/app/item/7", want: "APP-ITEM={0 7 }"},
+			{uri: "/app/item/7?tab=x", want: "APP-ITEM={0 7 x}"},
+			{uri: "/app/item/7?q=1&tab=x", want: "APP-ITEM={0 7 x}", quiet: true, counts: rtN{
 				"derive:s1": 1, "derive:s2": 1, "render:APP-ONE": 2, "render:ADMIN-A": 1, "render:admin404": 2, "render:app404": 1,
 				"render:A": 1, "render:404": 1, "render:ADMIN-ITEM": 2, "render:APP-ITEM": 3, "render:APP-A": 1,
 			}},
@@ -4092,12 +4092,12 @@ func TestRouteModelDeepLens(t *testing.T) {
 		h.render(rtSlot("m", Route(tree(false, h.rec, RouteDerive(rtCapture(h.rec, "cap", box), rtBind[rtPathItem](h.rec, "ADMIN-ITEM")))...)))
 		m := func(s string) map[string]string { return map[string]string{"m": s} }
 		h.ops(loc,
-			rtOp{at: "initial", want: m("ADMIN-ITEM={true 3 }")},
-			rtOp{at: "write", do: rtPut(box, rtPathItem{Item: true, ID: 9, Tab: "t"}), ret: []error{nil}, want: m("ADMIN-ITEM={true 9 t}"), loc: "/app/admin/item/9?tab=t"},
-			rtOp{at: "equal", do: rtPut(box, rtPathItem{Item: true, ID: 9, Tab: "t"}), ret: []error{}, quiet: []string{"m"}, want: m("ADMIN-ITEM={true 9 t}")},
+			rtOp{at: "initial", want: m("ADMIN-ITEM={0 3 }")},
+			rtOp{at: "write", do: rtPut(box, rtPathItem{ID: 9, Tab: "t"}), ret: []error{nil}, want: m("ADMIN-ITEM={0 9 t}"), loc: "/app/admin/item/9?tab=t"},
+			rtOp{at: "equal", do: rtPut(box, rtPathItem{ID: 9, Tab: "t"}), ret: []error{}, quiet: []string{"m"}, want: m("ADMIN-ITEM={0 9 t}")},
 			rtOp{at: "leave", do: rtGo(loc, "/app/item/1"), want: m("APP-ONE")},
-			rtOp{at: "write back in", do: rtPut(box, rtPathItem{Item: true, ID: 2, Tab: "u"}), ret: []error{nil},
-				want: m("ADMIN-ITEM={true 2 u}"), loc: "/app/admin/item/2?tab=u",
+			rtOp{at: "write back in", do: rtPut(box, rtPathItem{ID: 2, Tab: "u"}), ret: []error{nil},
+				want: m("ADMIN-ITEM={0 2 u}"), loc: "/app/admin/item/2?tab=u",
 				counts: rtN{"derive:cap": 1, "derive:s1": 1, "derive:s2": 1, "render:ADMIN-ITEM": 3}},
 		)
 		rtWantPaths(h, rtSP("/app/admin/item/9?tab=t", false), rtSP("/app/item/1", false), rtSP("/app/admin/item/2?tab=u", false))
@@ -4178,23 +4178,23 @@ func TestRouteModelWriteBack(t *testing.T) {
 		)),
 		rtSlot("s", Route(RouteModel[rtPathItem](rtSource(h.rec, "S", sbox)))),
 	)
-	item := func(id int, tab string) rtPathItem { return rtPathItem{Item: true, ID: id, Tab: tab} }
+	item := func(id int, tab string) rtPathItem { return rtPathItem{ID: id, Tab: tab} }
 	w := func(m string) map[string]string { return map[string]string{"m": m, "s": "S"} }
 	h.ops(loc,
-		rtOp{at: "initial", want: w("B={true 3 x}"), counts: rtN{"derive:cap": 1}},
-		rtOp{at: "write", do: rtPut(box, item(7, "y")), ret: []error{nil}, quiet: []string{"s"}, want: w("B={true 7 y}"), loc: "/item/7?tab=y"},
-		rtOp{at: "equal", do: rtPut(box, item(7, "y")), ret: []error{}, quiet: []string{"m", "s"}, want: w("B={true 7 y}"), loc: "/item/7?tab=y"},
+		rtOp{at: "initial", want: w("B={0 3 x}"), counts: rtN{"derive:cap": 1}},
+		rtOp{at: "write", do: rtPut(box, item(7, "y")), ret: []error{nil}, quiet: []string{"s"}, want: w("B={0 7 y}"), loc: "/item/7?tab=y"},
+		rtOp{at: "equal", do: rtPut(box, item(7, "y")), ret: []error{}, quiet: []string{"m", "s"}, want: w("B={0 7 y}"), loc: "/item/7?tab=y"},
 		rtOp{at: "value", do: rtPut(box, rtItem1), ret: []error{nil}, quiet: []string{"s"}, want: w("ONE"), loc: "/item/1?tab="},
-		rtOp{at: "leaf", do: rtPut(sbox, item(2, "")), ret: []error{nil}, quiet: []string{"s"}, want: w("B={true 2 }"), loc: "/item/2?tab="},
+		rtOp{at: "leaf", do: rtPut(sbox, item(2, "")), ret: []error{nil}, quiet: []string{"s"}, want: w("B={0 2 }"), loc: "/item/2?tab="},
 		rtOp{at: "replace", do: func(ctx context.Context) <-chan error {
 			return box.last().Update(HistoryReplaceContext(ctx), item(2, "r"))
-		}, ret: []error{nil}, quiet: []string{"s"}, want: w("B={true 2 r}"), loc: "/item/2?tab=r"},
+		}, ret: []error{nil}, quiet: []string{"s"}, want: w("B={0 2 r}"), loc: "/item/2?tab=r"},
 		rtOp{at: "mutate", do: func(ctx context.Context) <-chan error {
 			return box.last().Mutate(HistoryReplaceContext(ctx), func(m rtPathItem) rtPathItem { m.Tab = "z"; return m })
-		}, ret: []error{nil}, quiet: []string{"s"}, want: w("B={true 2 z}"), loc: "/item/2?tab=z",
+		}, ret: []error{nil}, quiet: []string{"s"}, want: w("B={0 2 z}"), loc: "/item/2?tab=z",
 			counts: rtN{"derive:cap": 1, "render:S": 1, "render:ONE": 1, "clean:ONE": 1, "render:B": 5, "clean:B": 4}},
 		rtOp{at: "leave", do: rtGo(loc, "/zzz"), want: map[string]string{"m": "404", "s": ""}},
-		rtOp{at: "inactive", do: rtPut(box, item(5, "")), ret: []error{nil}, want: w("B={true 5 }"), loc: "/item/5?tab="},
+		rtOp{at: "inactive", do: rtPut(box, item(5, "")), ret: []error{nil}, want: w("B={0 5 }"), loc: "/item/5?tab="},
 	)
 	if box.len() != 1 {
 		t.Fatalf("expected the derive to run once, got %d", box.len())
@@ -4217,16 +4217,16 @@ func TestRouteModelEncodeError(t *testing.T) {
 		))),
 	)
 	both := []string{"n", "c"}
-	same := map[string]string{"n": "N={true hello world/again}", "c": "C={hello world/again }"}
+	same := map[string]string{"n": "N={0 hello world/again}", "c": "C={hello world/again }"}
 	h.ops(loc,
 		rtOp{at: "initial", want: same},
-		rtOp{at: "empty name", do: rtPut(nbox, rtPathName{Item: true}), ret: []error{}, quiet: both, want: same, loc: "/item/hello%20world%2Fagain"},
+		rtOp{at: "empty name", do: rtPut(nbox, rtPathName{}), ret: []error{}, quiet: both, want: same, loc: "/item/hello%20world%2Fagain"},
 		rtOp{at: "zero model", do: rtPut(nbox, rtPathName{}), ret: []error{}, quiet: both, want: same},
 		rtOp{at: "empty custom", do: rtPut(cbox, rtCustom{Tab: "t"}), ret: []error{}, quiet: both, want: same},
 		rtOp{at: "custom", do: rtPut(cbox, rtCustom{ID: "z", Tab: "t"}), ret: []error{nil},
-			want: map[string]string{"n": "N={true z}", "c": "C={z t}"}, loc: "/item/z?tab=t"},
-		rtOp{at: "name", do: rtPut(nbox, rtPathName{Item: true, Name: "next value/again"}), ret: []error{nil},
-			want: map[string]string{"n": "N={true next value/again}", "c": "C={next value/again }"}, loc: "/item/next%20value%2Fagain",
+			want: map[string]string{"n": "N={0 z}", "c": "C={z t}"}, loc: "/item/z?tab=t"},
+		rtOp{at: "name", do: rtPut(nbox, rtPathName{Name: "next value/again"}), ret: []error{nil},
+			want: map[string]string{"n": "N={0 next value/again}", "c": "C={next value/again }"}, loc: "/item/next%20value%2Fagain",
 			counts: rtN{"render:N": 3, "render:C": 3}},
 	)
 	rtWantPaths(h, rtSP("/item/z?tab=t", false), rtSP("/item/next%20value%2Fagain", false))
@@ -4299,7 +4299,7 @@ func TestRouteModelCombined(t *testing.T) {
 	)
 	w := func(s, b, beam string) map[string]string { return map[string]string{"s": s, "b": b, "beam": beam} }
 	h.ops(loc,
-		rtOp{at: "initial", want: w("A", "a={true}", "bA")},
+		rtOp{at: "initial", want: w("A", "a={0}", "bA")},
 		rtOp{at: "custom", do: rtGo(loc, "/item/hello%20world%2Fone?tab=details"),
 			want: w("C", "c={hello world/one details}", "bC"), loc: "/item/hello%20world%2Fone?tab=details"},
 		rtOp{at: "custom next", do: rtGo(loc, "/item/next%2Fchild?tab=again"), quiet: []string{"s", "beam"},
@@ -4315,9 +4315,9 @@ func TestRouteModelCombined(t *testing.T) {
 		rtOp{at: "query equal", do: rtGo(loc, "/q?tag=next&page=2&x=1"), quiet: []string{"s", "b", "beam"}, want: w("Q", "q=next|2", "bq=next|2")},
 		rtOp{at: "query empty", do: rtGo(loc, "/q"), quiet: []string{"s"}, want: w("Q", "q=|", "bq=|")},
 		rtOp{at: "raw", do: rtGo(loc, "/raw?from=query"), want: w("R", "r=/raw?from=query", "bD")},
-		rtOp{at: "model", do: rtGo(loc, "/a"), want: w("A", "a={true}", "bA")},
+		rtOp{at: "model", do: rtGo(loc, "/a"), want: w("A", "a={0}", "bA")},
 		rtOp{at: "missing", do: rtGo(loc, "/missing"), want: w("D", "d", "bD")},
-		rtOp{at: "back", do: rtGo(loc, "/a"), want: w("A", "a={true}", "bA"), counts: rtN{
+		rtOp{at: "back", do: rtGo(loc, "/a"), want: w("A", "a={0}", "bA"), counts: rtN{
 			"render:A": 3, "render:C": 1, "render:Q": 1, "render:R": 1, "render:D": 1,
 			"render:a": 3, "render:c": 3, "render:q": 2, "render:r": 1, "render:d": 1,
 			"render:bA": 3, "render:bC": 1, "render:bq": 2, "render:bD": 2,
@@ -4352,9 +4352,9 @@ func TestRouteModelEntries(t *testing.T) {
 		if acts := h.client.actions(); len(acts) != 0 {
 			t.Fatalf("the first selection sent actions %+v", acts)
 		}
-		steps := []rtOp{{at: "initial", want: map[string]string{"pkg": "pI={true 1 }", "elem": "eI={true 1 }"}}}
+		steps := []rtOp{{at: "initial", want: map[string]string{"pkg": "pI={0 1 }", "elem": "eI={0 1 }"}}}
 		for _, st := range []struct{ uri, want string }{
-			{"/a", "A"}, {"/item/2?tab=q", "I={true 2 q}"}, {"/zzz", "404"}, {"/a?x=1", "A"}, {"/item/3", "I={true 3 }"},
+			{"/a", "A"}, {"/item/2?tab=q", "I={0 2 q}"}, {"/zzz", "404"}, {"/a?x=1", "A"}, {"/item/3", "I={0 3 }"},
 		} {
 			steps = append(steps, rtOp{at: st.uri, do: rtGo(loc, st.uri), want: map[string]string{"pkg": "p" + st.want, "elem": "e" + st.want}})
 		}
@@ -4395,7 +4395,7 @@ func TestRouteModelEntries(t *testing.T) {
 		)
 		slots := []string{"strip", "stripbeam", "root"}
 		for _, st := range []struct{ rest, want string }{
-			{"", "ITEM={true 3 }"}, {"/a", "A"}, {"/item/5?tab=t", "ITEM={true 5 t}"}, {"/zzz", "404"}, {"/item/6", "ITEM={true 6 }"},
+			{"", "ITEM={0 3 }"}, {"/a", "A"}, {"/item/5?tab=t", "ITEM={0 5 t}"}, {"/zzz", "404"}, {"/item/6", "ITEM={0 6 }"},
 		} {
 			if st.rest != "" {
 				h.settle(func(ctx context.Context) {
@@ -4408,11 +4408,11 @@ func TestRouteModelEntries(t *testing.T) {
 				h.oneDoorAt(st.rest+": ", s)
 			}
 		}
-		if ret := rtSet(h, box.last(), rtPathItem{Item: true, ID: 9}); !rtSameErrs(ret, []error{nil}) {
+		if ret := rtSet(h, box.last(), rtPathItem{ID: 9}); !rtSameErrs(ret, []error{nil}) {
 			t.Fatalf("write through the derived entry returned %v", ret)
 		}
 		rtLocIs(h, locP, "/app/item/9?tab=")
-		h.expectAll("write: ", map[string]string{"strip": "ITEM={true 9 }", "stripbeam": "ITEM={true 9 }", "root": "ITEM={true 6 }"})
+		h.expectAll("write: ", map[string]string{"strip": "ITEM={0 9 }", "stripbeam": "ITEM={0 9 }", "root": "ITEM={0 6 }"})
 		h.counts(rtN{"derive:cap": 1, "render:A": 1})
 	})
 	t.Run("beam", func(t *testing.T) {
@@ -4437,17 +4437,17 @@ func TestRouteModelEntries(t *testing.T) {
 			}
 		}
 		ab := func(s string) map[string]string { return map[string]string{"a": s + "I", "b": s + "J"} }
-		holds("initial: ", rtPathItem{Item: true, ID: 5, Tab: "x"})
+		holds("initial: ", rtPathItem{ID: 5, Tab: "x"})
 		h.ops(loc,
 			rtOp{at: "initial", want: ab("")},
 			rtOp{at: "/item/6", do: rtGo(loc, "/item/6"), quiet: []string{"a", "b"}, want: ab("")},
 		)
-		holds("/item/6: ", rtPathItem{Item: true, ID: 6})
+		holds("/item/6: ", rtPathItem{ID: 6})
 		h.ops(loc,
 			rtOp{at: "/zzz", do: rtGo(loc, "/zzz"), want: map[string]string{"a": "", "b": ""}},
 			rtOp{at: "/item/7", do: rtGo(loc, "/item/7"), want: ab(""), counts: rtN{"render:I": 2, "render:J": 2, "clean:I": 1, "clean:J": 1}},
 		)
-		holds("/item/7: ", rtPathItem{Item: true, ID: 7})
+		holds("/item/7: ", rtPathItem{ID: 7})
 		if box.len() != 2 || dbox.len() != 2 {
 			t.Fatalf("expected one capture per activation, got %d and %d", box.len(), dbox.len())
 		}

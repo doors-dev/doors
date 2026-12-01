@@ -28,12 +28,12 @@ elem head(b doors.Source[test.Path]) {
 		~~
 		path, _ := b.Effect(ctx)
 		~~
-		~(if path.Vh {
+		~(if path.V == test.Vh {
 			<title>home</title>
 			<meta name="description" content="Welcome to the home page">
 			<meta name="keywords" content="home, main, index">
 			<meta property="og:title" content="Home Page">
-		} else if path.Vs {
+		} else if path.V == test.Vs {
 			<title>s</title>
 			<meta name="description" content="String page description">
 			<meta name="category" content="text-content">
@@ -57,7 +57,7 @@ elem (f *LinksFragment) Main() {
 	<div hidden id="active-links">
 		~>doors.ALink{
 			Model: test.Path{
-				Vh: true,
+				V: test.Vh,
 			},
 			Active: doors.Active{
 				Indicator: doors.IndicateAttr("aria-current", "page"),
@@ -65,7 +65,7 @@ elem (f *LinksFragment) Main() {
 		} <a id="active-default">active-default</a>
 		~>doors.ALink{
 			Model: test.Path{
-				Vp: true,
+				V: test.Vp,
 				P: f.Param,
 			},
 			Active: doors.Active{
@@ -75,7 +75,7 @@ elem (f *LinksFragment) Main() {
 		} <a id="active-starts">active-starts</a>
 		~>doors.ALink{
 			Model: test.Path{
-				Vp: true,
+				V: test.Vp,
 				P: f.Param,
 			},
 			Active: doors.Active{
@@ -85,7 +85,7 @@ elem (f *LinksFragment) Main() {
 		} <a id="active-segments">active-segments</a>
 		~>doors.ALink{
 			Model: test.Path{
-				Vh: true,
+				V: test.Vh,
 			},
 			Fragment: "details",
 			Active: doors.Active{
@@ -96,7 +96,7 @@ elem (f *LinksFragment) Main() {
 		} <a id="active-fragment">active-fragment</a>
 		~>doors.ALink{
 			Model: test.Path{
-				Vh: true,
+				V: test.Vh,
 			},
 			Active: doors.Active{
 				QueryMatcher: doors.QueryMatcherIgnoreSome("page").And(doors.QueryMatcherSome("mode")).And(doors.QueryMatcherIfPresent("optional")),
@@ -105,7 +105,7 @@ elem (f *LinksFragment) Main() {
 		} <a id="active-query">active-query</a>
 		~>doors.ALink{
 			Model: test.Path{
-				Vh: true,
+				V: test.Vh,
 			},
 			Active: doors.Active{
 				QueryMatcher: doors.QueryMatcherIgnoreSome("page"),
@@ -114,7 +114,7 @@ elem (f *LinksFragment) Main() {
 		} <a id="active-query-only-ignore-some">active-query-only-ignore-some</a>
 		~>doors.ALink{
 			Model: test.Path{
-				Vh: true,
+				V: test.Vh,
 			},
 			Active: doors.Active{
 				QueryMatcher: doors.QueryMatcherSome("mode").And(doors.QueryMatcherIgnoreAll()),
@@ -123,7 +123,7 @@ elem (f *LinksFragment) Main() {
 		} <a id="active-query-only-some">active-query-only-some</a>
 		~>doors.ALink{
 			Model: test.Path{
-				Vh: true,
+				V: test.Vh,
 			},
 			Active: doors.Active{
 				QueryMatcher: doors.QueryMatcherIfPresent("optional").And(doors.QueryMatcherIgnoreAll()),
@@ -134,20 +134,20 @@ elem (f *LinksFragment) Main() {
 
 	~>doors.ALink{
 		Model: test.Path{
-			Vh: true,
+			V: test.Vh,
 		},
 	} <a id="home">home</a>
 
 	~>doors.ALink{
 		Model: test.Path{
-			Vp: true,
+			V: test.Vp,
 			P: f.Param,
 		},
 	} <a id="param">param</a>
 
 	~>doors.ALink{
 		Model: test.Path{
-			Vs: true,
+			V: test.Vs,
 			P: f.Param,
 		},
 	} <a id="string">string</a>

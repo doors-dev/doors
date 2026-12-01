@@ -46,11 +46,11 @@ elem (f *linkFragment) Main() {
 		~(f.slow(v))
 	}))
 	~>doors.ALink{
-		Model: test.Path{Vp: true, P: "batched"},
+		Model: test.Path{V: test.Vp, P: "batched"},
 		Batch: true,
 	} <a id="link-batched">batched</a>
 	~>doors.ALink{
-		Model: test.Path{Vp: true, P: "plain"},
+		Model: test.Path{V: test.Vp, P: "plain"},
 	} <a id="link-plain">plain</a>
 }
 

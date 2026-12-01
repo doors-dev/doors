@@ -458,7 +458,7 @@ type RouteFragment struct {
 
 func routeTo(name string) func(test.Path) bool {
 	return func(p test.Path) bool {
-		return p.Vp && p.P == name
+		return p.V == test.Vp && p.P == name
 	}
 }
 
@@ -472,15 +472,15 @@ elem (f *RouteFragment) Main() {
 	</div>
 	~(&f.sentinel)
 	~(test.Button("go-home", func(ctx context.Context) bool {
-		f.B.Update(ctx, test.Path{Vh: true})
+		f.B.Update(ctx, test.Path{V: test.Vh})
 		return false
 	}))
 	~(test.Button("go-inner", func(ctx context.Context) bool {
-		f.B.Update(ctx, test.Path{Vp: true, P: "inner"})
+		f.B.Update(ctx, test.Path{V: test.Vp, P: "inner"})
 		return false
 	}))
 	~(test.Button("go-outer", func(ctx context.Context) bool {
-		f.B.Update(ctx, test.Path{Vp: true, P: "outer"})
+		f.B.Update(ctx, test.Path{V: test.Vp, P: "outer"})
 		return false
 	}))
 }

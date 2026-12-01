@@ -23,19 +23,13 @@ import (
 	"github.com/doors-dev/doors/internal/common"
 )
 
-type pathVariant struct {
-	fieldIndex   int
-	patternIndex int
-	pattern      string
-}
-
 type adapterBuilder struct {
-	sample       any
-	prefix       string
-	path         []pathVariant
-	fields       map[string]field
-	multiPattern bool
-	queryField   int
+	sample     any
+	marker     int
+	prefix     string
+	path       []string
+	fields     map[string]field
+	queryField int
 }
 
 func (a adapterBuilder) build() (adapter, error) {
@@ -46,8 +40,8 @@ func (a adapterBuilder) build() (adapter, error) {
 		return adapter{}, fmt.Errorf("%w: no path patterns provided in the path model struct", common.ErrPathModel)
 	}
 	branches := make([]fieldBranch, 0, len(a.path))
-	for _, path := range a.path {
-		branch, err := newFieldBranch(path.fieldIndex, path.patternIndex, path.pattern, a.fields)
+	for i, path := range a.path {
+		branch, err := newFieldBranch(a.marker, i, path, a.fields)
 		if err != nil {
 			return adapter{}, err
 		}
@@ -92,27 +86,17 @@ func (a *adapterBuilder) scanFields() error {
 			if !strings.Contains(name, "/") {
 				continue
 			}
-			if a.multiPattern {
-				return fmt.Errorf("%w: only single multipattern is allowed", common.ErrPathModel)
+			if len(a.path) != 0 {
+				return fmt.Errorf("%w: only one path tag is allowed", common.ErrPathModel)
 			}
 			if !f.IsExported() {
 				return fmt.Errorf("%w: path field %q must be exported", common.ErrPathModel, f.Name)
 			}
-			if f.Type.Kind() == reflect.Bool {
-				a.addBoolPath(f, name, value)
-				pathTag = true
-				continue
+			if f.Type.Kind() != reflect.Int {
+				return fmt.Errorf("%w: path field %q must have type int", common.ErrPathModel, f.Name)
 			}
-			if f.Type.Kind() == reflect.Int {
-				if len(a.path) != 0 {
-					return fmt.Errorf("%w: only single multipattern is allowed", common.ErrPathModel)
-				}
-				a.multiPattern = true
-				a.addIntPath(f, name, value)
-				pathTag = true
-				continue
-			}
-			return fmt.Errorf("%w: path field %q must have type bool or int", common.ErrPathModel, f.Name)
+			a.addPath(f, name, value)
+			pathTag = true
 		}
 		if pathTag {
 			continue
@@ -177,29 +161,12 @@ func (a *adapterBuilder) addField(f reflect.StructField, index int) {
 	a.fields[f.Name] = newSingleField(index, kind)
 }
 
-func (a *adapterBuilder) addBoolPath(f reflect.StructField, prefix string, path string) {
-	a.path = append(a.path, pathVariant{
-		fieldIndex:   f.Index[0],
-		patternIndex: -1,
-		pattern:      join(prefix, path),
-	})
-}
-
-func (a *adapterBuilder) addIntPath(f reflect.StructField, prefix string, path string) {
+func (a *adapterBuilder) addPath(f reflect.StructField, prefix string, path string) {
+	a.marker = f.Index[0]
 	a.prefix = trim(prefix)
-	index := 0
 	for variant := range strings.SplitSeq(path, "|") {
-		a.path = append(a.path, pathVariant{
-			fieldIndex:   f.Index[0],
-			patternIndex: index,
-			pattern:      trim(variant),
-		})
-		index += 1
+		a.path = append(a.path, trim(variant))
 	}
-}
-
-func join(prefix string, path string) string {
-	return trim(trim(prefix) + "/" + trim(path))
 }
 
 func trim(path string) string {

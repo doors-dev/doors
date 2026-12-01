@@ -309,7 +309,7 @@ func fetchPageCSPHeader(t *testing.T, h func(test.PathLens) gox.Elem, csp doors.
 func TestAppStaticMiddlewares(t *testing.T) {
 	bro := test.NewBro(browser, func(ctx context.Context, r doors.Request) gox.Comp {
 		return &test.Page{
-			Source: doors.NewSource(test.Path{Vh: true}),
+			Source: doors.NewSource(test.Path{V: test.Vh}),
 			Header: "Static Middleware",
 		}
 	},

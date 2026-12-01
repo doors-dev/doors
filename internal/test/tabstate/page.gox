@@ -78,9 +78,9 @@ elem (f *tabStateFragment) Main() {
 		},
 	} <button id="clear">clear</button>
 	~>doors.ALink{
-		Model: test.Path{Vs: true},
+		Model: test.Path{V: test.Vs},
 	} <a id="go-s">s</a>
 	~>doors.ALink{
-		Model: test.Path{Vh: true},
+		Model: test.Path{V: test.Vh},
 	} <a id="go-h">h</a>
 }

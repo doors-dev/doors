@@ -43,7 +43,7 @@ func (f *pathFragment) pathHold(ctx context.Context) {
 }
 
 func (f *pathFragment) pathMove(ctx context.Context, p string, first string, second string) bool {
-	f.B.Update(ctx, test.Path{Vp: true, P: p})
+	f.B.Update(ctx, test.Path{V: test.Vp, P: p})
 	f.a.Inner(ctx, first)
 	f.pathHold(ctx)
 	f.b.Inner(ctx, second)
@@ -51,7 +51,7 @@ func (f *pathFragment) pathMove(ctx context.Context, p string, first string, sec
 }
 
 func (f *pathFragment) pathOnly(ctx context.Context, p string) bool {
-	f.B.Update(ctx, test.Path{Vp: true, P: p})
+	f.B.Update(ctx, test.Path{V: test.Vp, P: p})
 	f.pathHold(ctx)
 	return false
 }
@@ -63,7 +63,7 @@ func (f *pathFragment) pathHolder(ctx context.Context) bool {
 }
 
 func (f *pathFragment) pathFollow(ctx context.Context, p string) bool {
-	f.B.Update(ctx, test.Path{Vp: true, P: p})
+	f.B.Update(ctx, test.Path{V: test.Vp, P: p})
 	f.a.Inner(ctx, "a-" + p)
 	f.done <- struct{}{}
 	return false

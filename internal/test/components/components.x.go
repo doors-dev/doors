@@ -43,7 +43,7 @@ func head(b doors.Source[test.Path]) gox.Elem {
 				path, _ := b.Effect(ctx)
 
 //line components.gox:31
-				if path.Vh {
+				if path.V == test.Vh {
 					__e = __c.Init("title"); if __e != nil { return }
 					{
 						__e = __c.Submit(); if __e != nil { return }
@@ -75,7 +75,7 @@ func head(b doors.Source[test.Path]) gox.Elem {
 					}
 					__e = __c.Submit(); if __e != nil { return }
 //line components.gox:36
-				} else if path.Vs {
+				} else if path.V == test.Vs {
 					__e = __c.Init("title"); if __e != nil { return }
 					{
 						__e = __c.Submit(); if __e != nil { return }
@@ -166,7 +166,7 @@ func (f *LinksFragment) Main() gox.Elem {
 //line components.gox:58
 			__e = (doors.ALink{
 			Model: test.Path{
-				Vh: true,
+				V: test.Vh,
 			},
 			Active: doors.Active{
 				Indicator: doors.IndicateAttr("aria-current", "page"),
@@ -185,7 +185,7 @@ func (f *LinksFragment) Main() gox.Elem {
 //line components.gox:66
 			__e = (doors.ALink{
 			Model: test.Path{
-				Vp: true,
+				V: test.Vp,
 				P: f.Param,
 			},
 			Active: doors.Active{
@@ -206,7 +206,7 @@ func (f *LinksFragment) Main() gox.Elem {
 //line components.gox:76
 			__e = (doors.ALink{
 			Model: test.Path{
-				Vp: true,
+				V: test.Vp,
 				P: f.Param,
 			},
 			Active: doors.Active{
@@ -227,7 +227,7 @@ func (f *LinksFragment) Main() gox.Elem {
 //line components.gox:86
 			__e = (doors.ALink{
 			Model: test.Path{
-				Vh: true,
+				V: test.Vh,
 			},
 			Fragment: "details",
 			Active: doors.Active{
@@ -249,7 +249,7 @@ func (f *LinksFragment) Main() gox.Elem {
 //line components.gox:97
 			__e = (doors.ALink{
 			Model: test.Path{
-				Vh: true,
+				V: test.Vh,
 			},
 			Active: doors.Active{
 				QueryMatcher: doors.QueryMatcherIgnoreSome("page").And(doors.QueryMatcherSome("mode")).And(doors.QueryMatcherIfPresent("optional")),
@@ -269,7 +269,7 @@ func (f *LinksFragment) Main() gox.Elem {
 //line components.gox:106
 			__e = (doors.ALink{
 			Model: test.Path{
-				Vh: true,
+				V: test.Vh,
 			},
 			Active: doors.Active{
 				QueryMatcher: doors.QueryMatcherIgnoreSome("page"),
@@ -289,7 +289,7 @@ func (f *LinksFragment) Main() gox.Elem {
 //line components.gox:115
 			__e = (doors.ALink{
 			Model: test.Path{
-				Vh: true,
+				V: test.Vh,
 			},
 			Active: doors.Active{
 				QueryMatcher: doors.QueryMatcherSome("mode").And(doors.QueryMatcherIgnoreAll()),
@@ -309,7 +309,7 @@ func (f *LinksFragment) Main() gox.Elem {
 //line components.gox:124
 			__e = (doors.ALink{
 			Model: test.Path{
-				Vh: true,
+				V: test.Vh,
 			},
 			Active: doors.Active{
 				QueryMatcher: doors.QueryMatcherIfPresent("optional").And(doors.QueryMatcherIgnoreAll()),
@@ -331,7 +331,7 @@ func (f *LinksFragment) Main() gox.Elem {
 //line components.gox:135
 		__e = (doors.ALink{
 		Model: test.Path{
-			Vh: true,
+			V: test.Vh,
 		},
 	}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
@@ -347,7 +347,7 @@ func (f *LinksFragment) Main() gox.Elem {
 //line components.gox:141
 		__e = (doors.ALink{
 		Model: test.Path{
-			Vp: true,
+			V: test.Vp,
 			P: f.Param,
 		},
 	}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
@@ -364,7 +364,7 @@ func (f *LinksFragment) Main() gox.Elem {
 //line components.gox:148
 		__e = (doors.ALink{
 		Model: test.Path{
-			Vs: true,
+			V: test.Vs,
 			P: f.Param,
 		},
 	}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {

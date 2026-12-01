@@ -128,7 +128,7 @@ func (f *tabStateFragment) Main() gox.Elem {
 		return })); if __e != nil { return }
 //line page.gox:80
 		__e = (doors.ALink{
-		Model: test.Path{Vs: true},
+		Model: test.Path{V: test.Vs},
 	}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("a"); if __e != nil { return }
@@ -142,7 +142,7 @@ func (f *tabStateFragment) Main() gox.Elem {
 		return })); if __e != nil { return }
 //line page.gox:83
 		__e = (doors.ALink{
-		Model: test.Path{Vh: true},
+		Model: test.Path{V: test.Vh},
 	}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Init("a"); if __e != nil { return }

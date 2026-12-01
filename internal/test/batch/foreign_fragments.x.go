@@ -132,7 +132,7 @@ func (f *foreignFragment) Main() gox.Elem {
 		ctx := __c.Context(); _ = ctx
 //line foreign_fragments.gox:111
 		path, _ := f.B.Read(ctx)
-	peer := path.Vs
+	peer := path.V == test.Vs
 	v, _ := f.s.src.ReadAndSub(ctx, func(ctx context.Context, v string) bool {
 		f.shared.Inner(ctx, v)
 		if peer {

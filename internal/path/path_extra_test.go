@@ -66,10 +66,9 @@ func TestEncodeLocationValues(t *testing.T) {
 
 func TestGenericAdapterHelpers(t *testing.T) {
 	type page struct {
-		Home bool `path:"/"`
-		Post bool `path:"/posts/:ID"`
-		ID   int
-		Tag  *string `query:"tag"`
+		Section int `/:" | posts/:ID"`
+		ID      int
+		Tag     *string `query:"tag"`
 	}
 
 	adapter, err := GetModelAdapter[page]()
@@ -77,14 +76,14 @@ func TestGenericAdapterHelpers(t *testing.T) {
 		t.Fatal(err)
 	}
 	tag := "go"
-	model := page{Post: true, ID: 42, Tag: &tag}
+	model := page{Section: 1, ID: 42, Tag: &tag}
 
 	loc, err := adapter.Encode(&model)
 	if err != nil || loc.String() != "/posts/42?tag=go" {
 		t.Fatalf("unexpected Encode result: %#v %v", loc, err)
 	}
 	decoded, ok := adapter.Decode(loc)
-	if !ok || decoded.ID != 42 {
+	if !ok || decoded.Section != 1 || decoded.ID != 42 {
 		t.Fatalf("expected adapter to decode locations, got %#v %v", decoded, ok)
 	}
 }
@@ -189,60 +188,33 @@ func TestPrefixIntPathVariantsWithEmptyVariant(t *testing.T) {
 	}
 }
 
-func TestPrefixBoolPathVariants(t *testing.T) {
+func TestUnquotedPrefixIntPathVariants(t *testing.T) {
 	type page struct {
-		Slug  bool `/slug:"slug2"`
-		User  bool `"/users/:ID":"settings"`
-		ID    int
-		Plain bool `/:"plain"`
+		Section int `/users:"all | :ID/settings"`
+		ID      int
 	}
 	adapter, err := GetModelAdapter[page]()
 	if err != nil {
 		t.Fatal(err)
 	}
-
-	decoded, ok := adapter.Decode(NewLocationFromEscapedURI("/slug/slug2"))
-	if !ok {
-		t.Fatal("expected unquoted bool prefix path to decode")
-	}
-	if !decoded.Slug || decoded.User || decoded.ID != 0 || decoded.Plain {
-		t.Fatalf("unexpected decoded slug model: %#v", decoded)
-	}
-	encoded, err := adapter.Encode(&page{Slug: true})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if encoded.String() != "/slug/slug2" {
-		t.Fatalf("unexpected encoded slug path: %q", encoded.String())
-	}
-
-	decoded, ok = adapter.Decode(NewLocationFromEscapedURI("/users/7/settings"))
-	if !ok {
-		t.Fatal("expected quoted bool prefix path with capture to decode")
-	}
-	if decoded.Slug || !decoded.User || decoded.ID != 7 || decoded.Plain {
-		t.Fatalf("unexpected decoded user model: %#v", decoded)
-	}
-	encoded, err = adapter.Encode(&page{User: true, ID: 7})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if encoded.String() != "/users/7/settings" {
-		t.Fatalf("unexpected encoded user path: %q", encoded.String())
-	}
-
-	decoded, ok = adapter.Decode(NewLocationFromEscapedURI("/plain"))
-	if !ok {
-		t.Fatal("expected bool root prefix path to decode")
-	}
-	if decoded.Slug || decoded.User || decoded.ID != 0 || !decoded.Plain {
-		t.Fatalf("unexpected decoded plain model: %#v", decoded)
+	for uri, want := range map[string]page{
+		"/users/all":        {Section: 0},
+		"/users/7/settings": {Section: 1, ID: 7},
+	} {
+		decoded, ok := adapter.Decode(NewLocationFromEscapedURI(uri))
+		if !ok || *decoded != want {
+			t.Fatalf("decoded %q as %#v %v, want %#v", uri, decoded, ok, want)
+		}
+		encoded, err := adapter.Encode(&want)
+		if err != nil || encoded.String() != uri {
+			t.Fatalf("encoded %#v as %q %v, want %q", want, encoded.String(), err, uri)
+		}
 	}
 }
 
 func TestURLValuesField(t *testing.T) {
 	type page struct {
-		View  bool `path:"/docs/:ID"`
+		View  int `/:"docs/:ID"`
 		ID    string
 		Query url.Values
 	}
@@ -255,7 +227,7 @@ func TestURLValuesField(t *testing.T) {
 	if !ok {
 		t.Fatal("expected adapter to decode raw query values")
 	}
-	if !decoded.View || decoded.ID != "intro" || !EqualLocation(Location{Segments: loc.Segments, Query: decoded.Query}, loc) {
+	if decoded.View != 0 || decoded.ID != "intro" || !EqualLocation(Location{Segments: loc.Segments, Query: decoded.Query}, loc) {
 		t.Fatalf("unexpected decoded model: %#v", decoded)
 	}
 	encoded, err := adapter.Encode(decoded)
@@ -267,7 +239,7 @@ func TestURLValuesField(t *testing.T) {
 	}
 
 	type mixed struct {
-		View  bool `path:"/"`
+		View  int `/:""`
 		Query url.Values
 		Tag   string `query:"tag"`
 	}
@@ -278,10 +250,9 @@ func TestURLValuesField(t *testing.T) {
 
 func TestDecodeBranchFallbackDoesNotLeakMutations(t *testing.T) {
 	type page struct {
-		ByID   bool `path:"/posts/:ID/edit"`
-		BySlug bool `path:"/posts/:Slug"`
-		ID     int
-		Slug   string
+		Section int `/posts:":ID/edit | :Slug"`
+		ID      int
+		Slug    string
 	}
 	adapter, err := GetModelAdapter[page]()
 	if err != nil {
@@ -291,15 +262,15 @@ func TestDecodeBranchFallbackDoesNotLeakMutations(t *testing.T) {
 	if !ok {
 		t.Fatal("expected slug branch to decode after id branch rejects the missing edit segment")
 	}
-	if decoded.ByID || !decoded.BySlug || decoded.ID != 0 || decoded.Slug != "42" {
+	if decoded.Section != 1 || decoded.ID != 0 || decoded.Slug != "42" {
 		t.Fatalf("unexpected decoded fallback model: %#v", decoded)
 	}
 }
 
 func TestDecodeSwallowsQueryErrors(t *testing.T) {
 	type page struct {
-		View bool `path:"/"`
-		Page int  `query:"page"`
+		View int `/:""`
+		Page int `query:"page"`
 	}
 	adapter, err := GetModelAdapter[page]()
 	if err != nil {
@@ -309,7 +280,7 @@ func TestDecodeSwallowsQueryErrors(t *testing.T) {
 	if !ok {
 		t.Fatal("expected path decode to succeed despite bad query value")
 	}
-	if !decoded.View || decoded.Page != 0 {
+	if decoded.View != 0 || decoded.Page != 0 {
 		t.Fatalf("unexpected decoded model with bad query: %#v", decoded)
 	}
 }
@@ -528,31 +499,37 @@ func TestHookMatchPath(t *testing.T) {
 }
 
 func TestPathValidationErrors(t *testing.T) {
-	type boolThenEnum struct {
-		Home    bool `path:"/"`
-		Section int  `path:"/docs | /license"`
+	type boolPath struct {
+		Home bool `/:"home"`
 	}
-	if _, err := GetModelAdapter[boolThenEnum](); err == nil {
-		t.Fatal("expected bool path plus multipattern path to fail")
+	if _, err := GetModelAdapter[boolPath](); err == nil {
+		t.Fatal("expected bool path field to fail")
 	}
 
-	type enumThenBool struct {
-		Section int  `path:"/docs | /license"`
-		Home    bool `path:"/"`
+	type twoPathFields struct {
+		Docs    int `/docs:"intro"`
+		License int `/license:"mit"`
 	}
-	if _, err := GetModelAdapter[enumThenBool](); err == nil {
-		t.Fatal("expected multipattern path plus bool path to fail")
+	if _, err := GetModelAdapter[twoPathFields](); err == nil {
+		t.Fatal("expected two path fields to fail")
+	}
+
+	type twoPathTags struct {
+		Section int `/docs:"intro" /license:"mit"`
+	}
+	if _, err := GetModelAdapter[twoPathTags](); err == nil {
+		t.Fatal("expected two path tags on one field to fail")
 	}
 
 	type stringPath struct {
 		Section string `path:"/docs | /license"`
 	}
 	if _, err := GetModelAdapter[stringPath](); err == nil {
-		t.Fatal("expected non-bool non-int path field to fail")
+		t.Fatal("expected non-int path field to fail")
 	}
 
 	type unexportedPath struct {
-		view bool `path:"/"`
+		view int `/:""`
 	}
 	if _, err := GetModelAdapter[unexportedPath](); err == nil {
 		t.Fatal("expected unexported path field to fail")
@@ -566,7 +543,7 @@ func TestPathValidationErrors(t *testing.T) {
 	}
 
 	type optionalNotLast struct {
-		V  bool `path:"/docs/:ID?/tail"`
+		V  int `/:"docs/:ID?/tail"`
 		ID *string
 	}
 	if _, err := GetModelAdapter[optionalNotLast](); err == nil {
@@ -574,7 +551,7 @@ func TestPathValidationErrors(t *testing.T) {
 	}
 
 	type multiNotLast struct {
-		V    bool `path:"/docs/:Rest+/tail"`
+		V    int `/:"docs/:Rest+/tail"`
 		Rest []string
 	}
 	if _, err := GetModelAdapter[multiNotLast](); err == nil {
@@ -582,7 +559,7 @@ func TestPathValidationErrors(t *testing.T) {
 	}
 
 	type optionalNonPtr struct {
-		V  bool `path:"/docs/:ID?"`
+		V  int `/:"docs/:ID?"`
 		ID string
 	}
 	if _, err := GetModelAdapter[optionalNonPtr](); err == nil {
@@ -590,7 +567,7 @@ func TestPathValidationErrors(t *testing.T) {
 	}
 
 	type requiredPtr struct {
-		V  bool `path:"/docs/:ID"`
+		V  int `/:"docs/:ID"`
 		ID *string
 	}
 	if _, err := GetModelAdapter[requiredPtr](); err == nil {
@@ -598,7 +575,7 @@ func TestPathValidationErrors(t *testing.T) {
 	}
 
 	type tailStar struct {
-		V    bool `path:"/docs/:Rest*"`
+		V    int `/:"docs/:Rest*"`
 		Rest []string
 	}
 	decoded, _ := testPath[tailStar](t, "/docs", true)

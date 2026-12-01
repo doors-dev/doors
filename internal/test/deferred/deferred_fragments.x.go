@@ -795,7 +795,7 @@ type RouteFragment struct {
 
 func routeTo(name string) func(test.Path) bool {
 	return func(p test.Path) bool {
-		return p.Vp && p.P == name
+		return p.V == test.Vp && p.P == name
 	}
 }
 
@@ -831,17 +831,17 @@ func (f *RouteFragment) Main() gox.Elem {
 		__e = __c.Any(&f.sentinel); if __e != nil { return }
 //line deferred_fragments.gox:474
 		__e = __c.Any(test.Button("go-home", func(ctx context.Context) bool {
-		f.B.Update(ctx, test.Path{Vh: true})
+		f.B.Update(ctx, test.Path{V: test.Vh})
 		return false
 	})); if __e != nil { return }
 //line deferred_fragments.gox:478
 		__e = __c.Any(test.Button("go-inner", func(ctx context.Context) bool {
-		f.B.Update(ctx, test.Path{Vp: true, P: "inner"})
+		f.B.Update(ctx, test.Path{V: test.Vp, P: "inner"})
 		return false
 	})); if __e != nil { return }
 //line deferred_fragments.gox:482
 		__e = __c.Any(test.Button("go-outer", func(ctx context.Context) bool {
-		f.B.Update(ctx, test.Path{Vp: true, P: "outer"})
+		f.B.Update(ctx, test.Path{V: test.Vp, P: "outer"})
 		return false
 	})); if __e != nil { return }
 	return })

@@ -73,7 +73,7 @@ func testPath[V any](t *testing.T, path string, expected bool) (*V, ModelAdapter
 
 func TestRootPath(t *testing.T) {
 	type path struct {
-		V bool `path:""`
+		V int `/:""`
 	}
 	testPath[path](t, "/", true)
 	testPath[path](t, "/abc", false)
@@ -81,21 +81,19 @@ func TestRootPath(t *testing.T) {
 
 func TestSimplePath(t *testing.T) {
 	type path struct {
-		V  bool `path:""`
-		V2 bool `path:"abc"`
-		V3 bool `path:"abc/1"`
+		V int `/:" | abc | abc/1"`
 	}
 	v, _ := testPath[path](t, "/", true)
-	if !v.V || v.V2 || v.V3 {
-		t.Error("markers did not match 1")
+	if v.V != 0 {
+		t.Error("marker did not match 1")
 	}
 	v, _ = testPath[path](t, "/abc/", true)
-	if v.V || !v.V2 || v.V3 {
-		t.Error("markers did not match 2")
+	if v.V != 1 {
+		t.Error("marker did not match 2")
 	}
 	v, _ = testPath[path](t, "/abc/1/", true)
-	if v.V || v.V2 || !v.V3 {
-		t.Error("markers did not match 3")
+	if v.V != 2 {
+		t.Error("marker did not match 3")
 	}
 	testPath[path](t, "/a/", false)
 	testPath[path](t, "/abc/2/", false)
@@ -196,13 +194,12 @@ func TestRawIntPathVariants(t *testing.T) {
 
 func TestCapture(t *testing.T) {
 	type path struct {
-		V    bool `path:"/:P1/a/:P2/:P3/:P4+"`
-		Valt bool `path:"/a/:P5+"`
-		P1   int
-		P2   float64
-		P3   string
-		P4   []string
-		P5   []string
+		V  int `/:":P1/a/:P2/:P3/:P4+ | a/:P5+"`
+		P1 int
+		P2 float64
+		P3 string
+		P4 []string
+		P5 []string
 	}
 	p1 := 593842435
 	p2 := 122433.3454
@@ -210,11 +207,11 @@ func TestCapture(t *testing.T) {
 	p4 := "koi/anma/edr"
 	p := fmt.Sprintf("/%d/a/%s/%s/%s/", p1, strconv.FormatFloat(p2, 'f', -1, 64), p3, p4)
 	v, _ := testPath[path](t, p, true)
-	if !v.V || v.P1 != p1 || v.P2 != p2 || !slices.Equal(v.P4, strings.Split(p4, "/")) || p3 != v.P3 {
+	if v.V != 0 || v.P1 != p1 || v.P2 != p2 || !slices.Equal(v.P4, strings.Split(p4, "/")) || p3 != v.P3 {
 		t.Error("caputed values did not match")
 	}
 	v, _ = testPath[path](t, "/a/"+p4+"/", true)
-	if !v.Valt {
+	if v.V != 1 {
 		t.Error("Did not match alt branch")
 	}
 	parts := strings.Split(p4, "/")
@@ -225,7 +222,7 @@ func TestCapture(t *testing.T) {
 
 func TestOptional(t *testing.T) {
 	type path struct {
-		V bool `path:"/a/:B?"`
+		V int `/:"a/:B?"`
 		B *string
 	}
 	v, _ := testPath[path](t, "/a/b", true)
@@ -239,7 +236,7 @@ func TestOptional(t *testing.T) {
 }
 func TestOptionalMulti(t *testing.T) {
 	type path struct {
-		V bool `path:"a/:B+?"`
+		V int `/:"a/:B+?"`
 		B []string
 	}
 	v, _ := testPath[path](t, "/a/b/c", true)
@@ -255,13 +252,12 @@ func TestOptionalMulti(t *testing.T) {
 
 func TestQuery(t *testing.T) {
 	type path struct {
-		V      bool     `path:""`
+		V      int      `/:""`
 		Colors []string `query:"color"`
 		Price  int      `query:"price"`
 		Empty  *string  `query:"empty"`
 	}
 	a := &path{
-		V:      true,
 		Colors: []string{"black", "yellow"},
 		Price:  111,
 	}

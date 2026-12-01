@@ -109,7 +109,7 @@ elem (f *foreignFragment) foreignBatched(id string, first string, second string)
 elem (f *foreignFragment) Main() {
 	~~
 	path, _ := f.B.Read(ctx)
-	peer := path.Vs
+	peer := path.V == test.Vs
 	v, _ := f.s.src.ReadAndSub(ctx, func(ctx context.Context, v string) bool {
 		f.shared.Inner(ctx, v)
 		if peer {

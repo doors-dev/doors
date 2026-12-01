@@ -30,7 +30,7 @@ import (
 )
 
 type PathParallel struct {
-	Path bool `path:"/parallel"`
+	V int `/:"parallel"`
 }
 
 func routeBro(routes ...doors.SourceRoute[doors.Location]) *test.Bro {
@@ -244,12 +244,12 @@ func TestRouterBeamModelTransitionsAndDefault404(t *testing.T) {
 
 	initialInstance := test.GetContent(t, page, "#instance-id")
 	test.TestContent(t, page, "#route-name", "cross-a")
-	test.TestContent(t, page, "#route-model", "true")
+	test.TestContent(t, page, "#route-model", "0")
 
 	test.Click(t, page, "#beam-cross-next")
 	waitContent(t, page, "#page-name", "cross-b")
 	testPath(t, page, "cross-b")
-	test.TestContent(t, page, "#route-model", "true")
+	test.TestContent(t, page, "#route-model", "0")
 
 	test.TestContent(t, page, "#instance-id", initialInstance)
 

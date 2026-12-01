@@ -114,18 +114,10 @@ type fieldBranch struct {
 }
 
 func (b fieldBranch) getMarker(m reflect.Value) bool {
-	if b.patternIndex == -1 {
-		return m.Field(b.fieldIndex).Bool()
-	}
 	return m.Field(b.fieldIndex).Int() == int64(b.patternIndex)
 }
 
 func (b fieldBranch) setMarker(m reflect.Value) func() {
-	if b.patternIndex == -1 {
-		return func() {
-			m.Field(b.fieldIndex).SetBool(true)
-		}
-	}
 	return func() {
 		m.Field(b.fieldIndex).SetInt(int64(b.patternIndex))
 	}

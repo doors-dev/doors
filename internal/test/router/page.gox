@@ -25,7 +25,7 @@ import (
 )
 
 type PathA struct {
-	Path bool `path:"/a"`
+	V int `/:"a"`
 }
 
 elem pageA(b doors.Source[PathA]) {
@@ -34,7 +34,7 @@ elem pageA(b doors.Source[PathA]) {
 			<div id="path">A</div>
 			~>doors.AClick{
 				On: func(ctx context.Context, r doors.RequestEvent[doors.PointerEvent]) bool {
-					doors.Call(ctx, doors.ActionLocationAssign{Model: PathC{PathC1: true}})
+					doors.Call(ctx, doors.ActionLocationAssign{Model: PathC{V: VariantC1}})
 					return false
 				},
 			} <button id="assign">assign</button>
@@ -43,30 +43,30 @@ elem pageA(b doors.Source[PathA]) {
 }
 
 type PathB struct {
-	Path bool `path:"/b"`
+	V int `/:"b"`
 }
 
 type PathQuery struct {
-	Path bool `path:"/q"`
+	V int `/:"q"`
 	Tag *string `query:"tag"`
 	Page *int `query:"page"`
 }
 
 type PathEscaped struct {
-	Path bool `path:"/escaped/:Name"`
+	V int `/:"escaped/:Name"`
 	Name string
 }
 
 type PathCrossA struct {
-	Path bool `path:"/cross-a"`
+	V int `/:"cross-a"`
 }
 
 type PathCrossB struct {
-	Path bool `path:"/cross-b"`
+	V int `/:"cross-b"`
 }
 
 type PathSlow struct {
-	Path bool `path:"/slow"`
+	V int `/:"slow"`
 }
 
 elem pageParallel() {
@@ -125,7 +125,6 @@ elem pageQuery(b doors.Source[PathQuery]) {
 			~~
 			~>doors.ALink{
 				Model: PathQuery{
-					Path: true,
 					Tag: &tag,
 					Page: &page,
 				},
@@ -339,7 +338,6 @@ elem pageEscaped(b doors.Source[PathEscaped]) {
 			~~
 			~>doors.ALink{
 				Model: PathEscaped{
-					Path: true,
 					Name: name,
 				},
 			} <a id="next-escaped">next-escaped</a>
@@ -352,9 +350,7 @@ elem pageCrossA() {
 		<body>
 			<div id="instance-id">~(doors.InstanceID(ctx))</div>
 			~>doors.ALink{
-				Model: PathCrossB{
-					Path: true,
-				},
+				Model: PathCrossB{},
 			} <a id="cross-next">cross-next</a>
 		</body>
 	</html>
@@ -413,15 +409,21 @@ elem static(path string, code int) {
 }
 
 type PathC struct {
-	PathC1 bool `path:"/c1"`
-	PathC2 bool `path:"/c2"`
+	V VariantC `/:"c1 | c2"`
 }
+
+type VariantC int
+
+const (
+	VariantC1 VariantC = iota
+	VariantC2
+)
 
 elem pageC(b doors.Source[PathC]) {
 	<html>
 		<body>
 			~(b.Bind(elem(path PathC) {
-				~(if path.PathC1 {
+				~(if path.V == VariantC1 {
 					<div id="path">c1</div>
 				} else {
 					<div id="path">c2</div>
@@ -430,19 +432,19 @@ elem pageC(b doors.Source[PathC]) {
 
 			~>doors.ALink{
 				Model: PathC{
-					PathC1: true,
+					V: VariantC1,
 				},
 			} <a>c1</a>
 
 			~>doors.ALink{
 				Model: PathC{
-					PathC2: true,
+					V: VariantC2,
 				},
 			} <a id="c2">c2</a>
 
 			~>doors.AClick{
 				On: func(ctx context.Context, r doors.RequestEvent[doors.PointerEvent]) bool {
-					doors.Call(ctx, doors.ActionLocationReplace{Model: PathC{PathC2: true}})
+					doors.Call(ctx, doors.ActionLocationReplace{Model: PathC{V: VariantC2}})
 					return true
 				},
 			} <button id="replace">replace</button>
@@ -495,12 +497,10 @@ elem beamCrossAContent(b doors.Beam[PathCrossA]) {
 	<div id="instance-id">~(doors.InstanceID(ctx))</div>
 	~(b.Bind(elem(path PathCrossA) {
 		<div id="route-name">cross-a</div>
-		<div id="route-model">~(fmt.Sprint(path.Path))</div>
+		<div id="route-model">~(fmt.Sprint(path.V))</div>
 	}))
 	~>doors.ALink{
-		Model: PathCrossB{
-			Path: true,
-		},
+		Model: PathCrossB{},
 	} <a id="beam-cross-next">beam-cross-next</a>
 }
 
@@ -508,12 +508,10 @@ elem beamCrossBContent(b doors.Beam[PathCrossB]) {
 	<div id="instance-id">~(doors.InstanceID(ctx))</div>
 	~(b.Bind(elem(path PathCrossB) {
 		<div id="page-name">cross-b</div>
-		<div id="route-model">~(fmt.Sprint(path.Path))</div>
+		<div id="route-model">~(fmt.Sprint(path.V))</div>
 	}))
 	~>doors.ALink{
-		Model: PathCrossA{
-			Path: true,
-		},
+		Model: PathCrossA{},
 	} <a id="beam-cross-prev">beam-cross-prev</a>
 }
 
@@ -537,9 +535,7 @@ elem routerLensCrossDocument() {
 elem crossAContent(l doors.Source[PathCrossA]) {
 	<div id="instance-id">~(doors.InstanceID(ctx))</div>
 	~>doors.ALink{
-		Model: PathCrossB{
-			Path: true,
-		},
+		Model: PathCrossB{},
 	} <a id="cross-next">cross-next</a>
 }
 
@@ -628,7 +624,6 @@ elem combinedAContent(l doors.Source[PathCrossA]) {
 	~~
 	~>doors.ALink{
 		Model: PathQuery{
-			Path: true,
 			Tag: &tag,
 			Page: &page,
 		},
@@ -660,7 +655,6 @@ elem combinedCustomContent(l doors.Source[CustomRoute]) {
 	~~
 	~>doors.ALink{
 		Model: PathQuery{
-			Path: true,
 			Tag: &tag,
 			Page: &page,
 		},
@@ -706,9 +700,7 @@ elem combinedRawContent(l doors.Source[doors.Location]) {
 		<div id="raw-from">~(location.Query.Get("from"))</div>
 	}))
 	~>doors.ALink{
-		Model: PathCrossA{
-			Path: true,
-		},
+		Model: PathCrossA{},
 	} <a id="raw-to-model">raw-to-model</a>
 }
 
@@ -739,9 +731,7 @@ elem combinedCustomBeamContent(b doors.Beam[CustomRoute]) {
 		},
 	} <a id="beam-custom-next">beam-custom-next</a>
 	~>doors.ALink{
-		Model: PathCrossA{
-			Path: true,
-		},
+		Model: PathCrossA{},
 	} <a id="beam-custom-to-model">beam-custom-to-model</a>
 }
 
@@ -813,8 +803,8 @@ elem pageHistoryReplace(b doors.Source[doors.Location]) {
 				<div id="path">~(l.String())</div>
 			}))
 			~~
-			locC1, _ := doors.NewLocation(PathC{PathC1: true})
-			locC2, _ := doors.NewLocation(PathC{PathC2: true})
+			locC1, _ := doors.NewLocation(PathC{V: VariantC1})
+			locC2, _ := doors.NewLocation(PathC{V: VariantC2})
 			~~
 			~>doors.AClick{
 				On: func(ctx context.Context, r doors.RequestEvent[doors.PointerEvent]) bool {
