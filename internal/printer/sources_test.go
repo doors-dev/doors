@@ -53,12 +53,12 @@ func TestSourceFSBranches(t *testing.T) {
 		t.Fatalf("SourceFS handler body = %q", rec.Body.String())
 	}
 
-	entry := src.StaticEntry()
+	entry := src.StaticEntry("")
 	static, ok := entry.(resources.StaticFS)
 	if !ok || static.Path != "asset.txt" {
 		t.Fatalf("SourceFS.StaticEntry = %#v", entry)
 	}
-	inline, ok := src.scriptEntry(true, false).(resources.ScriptInlineFS)
+	inline, ok := src.scriptEntry(true, false, "").(resources.ScriptInlineFS)
 	if !ok || inline.Path != "asset.txt" {
 		t.Fatalf("SourceFS inline script entry = %#v", inline)
 	}
@@ -80,12 +80,12 @@ func TestSourceLocalFSBranches(t *testing.T) {
 		t.Fatalf("SourceLocalFS handler body = %q", rec.Body.String())
 	}
 
-	entry := src.StaticEntry()
+	entry := src.StaticEntry("")
 	static, ok := entry.(resources.StaticPath)
 	if !ok || static.Path != path {
 		t.Fatalf("SourceLocalFS.StaticEntry = %#v", entry)
 	}
-	inline, ok := src.scriptEntry(true, false).(resources.ScriptInlinePath)
+	inline, ok := src.scriptEntry(true, false, "").(resources.ScriptInlinePath)
 	if !ok || inline.Path != path {
 		t.Fatalf("SourceLocalFS inline script entry = %#v", inline)
 	}
@@ -146,7 +146,7 @@ func TestSourceProxyInvalidURLAndStringStatic(t *testing.T) {
 	}
 
 	str := SourceString("hello")
-	entry := str.StaticEntry()
+	entry := str.StaticEntry("")
 	static, ok := entry.(resources.StaticString)
 	if !ok || static.Content != "hello" {
 		t.Fatalf("SourceString.StaticEntry = %#v", entry)
@@ -210,14 +210,14 @@ func TestSourceProxyHandlerRewritesHost(t *testing.T) {
 
 func TestSourceBytesAndStringScriptKinds(t *testing.T) {
 	bytesSrc := SourceBytes([]byte("console.log('ts')"))
-	entry := bytesSrc.scriptEntry(false, true)
+	entry := bytesSrc.scriptEntry(false, true, "")
 	scriptBytes, ok := entry.(resources.ScriptBytes)
 	if !ok || scriptBytes.Kind != resources.KindTS || string(scriptBytes.Content) != "console.log('ts')" {
 		t.Fatalf("SourceBytes script entry = %#v", entry)
 	}
 
 	stringSrc := SourceString("console.log('inline-ts')")
-	inline := stringSrc.scriptEntry(true, true)
+	inline := stringSrc.scriptEntry(true, true, "")
 	scriptInline, ok := inline.(resources.ScriptInlineString)
 	if !ok || scriptInline.Kind != resources.KindTS || scriptInline.Content != "console.log('inline-ts')" {
 		t.Fatalf("SourceString inline script entry = %#v", inline)

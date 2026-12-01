@@ -29,7 +29,7 @@ type StyleEntry interface {
 type StyleFS struct {
 	FS   fs.FS
 	Path string
-	Name string
+	Key  string
 }
 
 func (e StyleFS) Read() ([]byte, error) {
@@ -39,9 +39,9 @@ func (e StyleFS) Read() ([]byte, error) {
 func (e StyleFS) entryID(w idWriter) {
 	w.WriteString("fs")
 	w.WriteString(e.Path)
-	w.WriteString(e.Name)
+	w.WriteString(e.Key)
 	var b []byte
-	if e.Name == "" {
+	if e.Key == "" {
 		b, _ = e.Read()
 	}
 	w.Write(b)
@@ -49,6 +49,7 @@ func (e StyleFS) entryID(w idWriter) {
 
 type StylePath struct {
 	Path string
+	Key  string
 }
 
 func (e StylePath) Read() ([]byte, error) {
@@ -58,10 +59,12 @@ func (e StylePath) Read() ([]byte, error) {
 func (e StylePath) entryID(w idWriter) {
 	w.WriteString("path")
 	w.WriteString(e.Path)
+	w.WriteString(e.Key)
 }
 
 type StyleBytes struct {
 	Content []byte
+	Key     string
 }
 
 func (e StyleBytes) Read() ([]byte, error) {
@@ -70,11 +73,15 @@ func (e StyleBytes) Read() ([]byte, error) {
 
 func (e StyleBytes) entryID(w idWriter) {
 	w.WriteString("content")
-	w.Write(e.Content)
+	w.WriteString(e.Key)
+	if e.Key == "" {
+		w.Write(e.Content)
+	}
 }
 
 type StyleString struct {
 	Content string
+	Key     string
 }
 
 func (e StyleString) Read() ([]byte, error) {
@@ -83,5 +90,8 @@ func (e StyleString) Read() ([]byte, error) {
 
 func (e StyleString) entryID(w idWriter) {
 	w.WriteString("content")
-	w.WriteString(e.Content)
+	w.WriteString(e.Key)
+	if e.Key == "" {
+		w.WriteString(e.Content)
+	}
 }

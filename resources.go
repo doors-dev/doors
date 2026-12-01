@@ -167,6 +167,10 @@ type RawResource interface {
 	CacheableResource
 	// Name sets the file name at the end of the URL, like the "name" attribute.
 	Name(name string) RawResource
+	// Key identifies the content in the shared cache instead of its hash, so it
+	// is not read or hashed on every render. Use a different key for different
+	// content.
+	Key(key string) RawResource
 	// NoCache serves it through a hook without keeping it in the shared
 	// cache, like the "nocache" attribute. It is read on every render.
 	NoCache() HookResource
@@ -184,6 +188,10 @@ type ScriptResource interface {
 	CacheableResource
 	// Name sets the file name at the end of the URL, like the "name" attribute.
 	Name(name string) ScriptResource
+	// Key identifies the content in the shared cache instead of its hash, so it
+	// is not read or hashed on every render. Use a different key for different
+	// content.
+	Key(key string) ScriptResource
 	// Raw serves the file without building it, like the "raw" attribute. It
 	// drops Bundle, TypeScript and Profile set before it; Module is kept.
 	Raw() RawResource
@@ -213,6 +221,10 @@ type StyleResource interface {
 	CacheableResource
 	// Name sets the file name at the end of the URL, like the "name" attribute.
 	Name(name string) StyleResource
+	// Key identifies the content in the shared cache instead of its hash, so it
+	// is not read or hashed on every render. Use a different key for different
+	// content.
+	Key(key string) StyleResource
 	// Raw serves the stylesheet without minifying it, like the "raw"
 	// attribute.
 	Raw() RawResource
@@ -234,6 +246,10 @@ type AssetResource interface {
 	ServedResource
 	// Name sets the file name at the end of the URL, like the "name" attribute.
 	Name(name string) AssetResource
+	// Key identifies the content in the shared cache instead of its hash, so it
+	// is not read or hashed on every render. Use a different key for different
+	// content.
+	Key(key string) AssetResource
 	// ContentType sets the Content-Type, like the "type" attribute.
 	ContentType(contentType string) AssetResource
 	// Cache keeps the content in RAM and serves it from a shared URL derived
@@ -254,6 +270,10 @@ func (s staticResource) asset() resourceStage[AssetResource] {
 
 func (s staticResource) Name(name string) AssetResource {
 	return s.asset().Name(name)
+}
+
+func (s staticResource) Key(key string) AssetResource {
+	return s.asset().Key(key)
 }
 
 func (s staticResource) ContentType(contentType string) AssetResource {
@@ -333,6 +353,7 @@ type resource struct {
 	modeSet     bool
 	portable    bool
 	name        string
+	key         string
 	raw         bool
 	bundle      bool
 	module      bool
@@ -377,6 +398,11 @@ type resourceStage[T any] struct {
 
 func (s resourceStage[T]) Name(name string) T {
 	s.name = name
+	return any(s).(T)
+}
+
+func (s resourceStage[T]) Key(key string) T {
+	s.key = key
 	return any(s).(T)
 }
 
@@ -468,6 +494,7 @@ func (r resource) resource() printer.Resource {
 	}
 	p.SetPortable(r.portable)
 	p.SetName(r.name)
+	p.SetKey(r.key)
 	return p
 }
 

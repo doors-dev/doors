@@ -41,6 +41,7 @@ type Resource interface {
 	SetMode(resources.ResourceMode) error
 	SetPortable(bool)
 	SetName(string)
+	SetKey(string)
 	Validate() error
 	Prepare(core.App) (*resources.Resource, error)
 	Resolve(context.Context) (string, error)
@@ -59,6 +60,7 @@ type res struct {
 	modeSet  bool
 	portable bool
 	name     string
+	key      string
 }
 
 func (r *res) setSource(v any) {
@@ -111,6 +113,10 @@ func (r *res) SetPortable(portable bool) {
 
 func (r *res) SetName(name string) {
 	r.name = name
+}
+
+func (r *res) SetKey(key string) {
+	r.key = key
 }
 
 func (r *res) hasMode(mode resources.ResourceMode) bool {
@@ -316,7 +322,7 @@ func (a *Asset) Prepare(app core.App) (*resources.Resource, error) {
 	if !ok {
 		return nil, a.unsupported()
 	}
-	return app.ResourceRegistry().Static(static.StaticEntry(), a.contentType)
+	return app.ResourceRegistry().Static(static.StaticEntry(a.key), a.contentType)
 }
 
 type scriptOutput string
@@ -478,7 +484,7 @@ func (s *Script) entry() resources.ScriptEntry {
 		if !ok {
 			return nil
 		}
-		return static.scriptEntry(s.output == scriptInline, s.ts)
+		return static.scriptEntry(s.output == scriptInline, s.ts, s.key)
 	}
 	if s.empty() {
 		return nil
@@ -576,7 +582,7 @@ func (s *Style) entry() resources.StyleEntry {
 		if !ok {
 			return nil
 		}
-		return static.styleEntry()
+		return static.styleEntry(s.key)
 	}
 	if s.empty() {
 		return nil

@@ -125,7 +125,7 @@ func TestScriptEntries(t *testing.T) {
 			t.Fatalf("ScriptInlineFS JS contents = %q", jsOpt.Stdin.Contents)
 		}
 
-		ts := ScriptInlineFS{FS: fsys, Path: "index.ts", Name: "inline"}
+		ts := ScriptInlineFS{FS: fsys, Path: "index.ts", Key: "inline"}
 		var tsOpt api.BuildOptions
 		if err := ts.Apply(&tsOpt); err != nil {
 			t.Fatal(err)

@@ -407,7 +407,7 @@ func TestRegistryEntryIDFields(t *testing.T) {
 	if a == b || string(b.content) != "c" {
 		t.Fatalf("path and content fields run together: %q", b.content)
 	}
-	named, err := rg.Static(StaticFS{FS: fstest.MapFS{"x": {Data: []byte("named")}}, Path: "x", Name: "n"}, "")
+	named, err := rg.Static(StaticFS{FS: fstest.MapFS{"x": {Data: []byte("named")}}, Path: "x", Key: "n"}, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -485,9 +485,9 @@ func TestKeysDistinct(t *testing.T) {
 		"static fs path a/b":           staticKey(StaticFS{FS: fstest.MapFS{"a/b": {Data: []byte("c")}}, Path: "a/b"}, ""),
 		"static fs content":            staticKey(StaticFS{FS: fsx("n"), Path: "x"}, ""),
 		"static fs zero content":       staticKey(StaticFS{FS: fsx("\x00n"), Path: "x"}, ""),
-		"static fs named":              staticKey(StaticFS{FS: fsx("n"), Path: "x", Name: "n"}, ""),
-		"static fs named other":        staticKey(StaticFS{FS: fsx("n"), Path: "x", Name: "m"}, ""),
-		"static fs named other path":   staticKey(StaticFS{FS: fsx("n"), Path: "y", Name: "n"}, ""),
+		"static fs named":              staticKey(StaticFS{FS: fsx("n"), Path: "x", Key: "n"}, ""),
+		"static fs named other":        staticKey(StaticFS{FS: fsx("n"), Path: "x", Key: "m"}, ""),
+		"static fs named other path":   staticKey(StaticFS{FS: fsx("n"), Path: "y", Key: "n"}, ""),
 		"script default":               scriptKey(js, FormatDefault{}, ""),
 		"script profile":               scriptKey(js, FormatDefault{}, "p"),
 		"script raw":                   scriptKey(js, FormatRaw{}, ""),
@@ -507,21 +507,36 @@ func TestKeysDistinct(t *testing.T) {
 		"script fs":                    scriptKey(ScriptFS{FS: fsx("x"), Path: "x"}, FormatDefault{}, ""),
 		"script fs other content":      scriptKey(ScriptFS{FS: fsx("y"), Path: "x"}, FormatDefault{}, ""),
 		"script fs other path":         scriptKey(ScriptFS{FS: fsx("x"), Path: "y"}, FormatDefault{}, ""),
-		"script fs named":              scriptKey(ScriptFS{FS: fsx("x"), Path: "x", Name: "n"}, FormatDefault{}, ""),
-		"script fs named other":        scriptKey(ScriptFS{FS: fsx("x"), Path: "x", Name: "m"}, FormatDefault{}, ""),
+		"script fs named":              scriptKey(ScriptFS{FS: fsx("x"), Path: "x", Key: "n"}, FormatDefault{}, ""),
+		"script fs named other":        scriptKey(ScriptFS{FS: fsx("x"), Path: "x", Key: "m"}, FormatDefault{}, ""),
 		"script inline fs":             scriptKey(ScriptInlineFS{FS: fsx("x"), Path: "x"}, FormatDefault{}, ""),
 		"script inline fs other":       scriptKey(ScriptInlineFS{FS: fsx("y"), Path: "x"}, FormatDefault{}, ""),
 		"script inline fs other path":  scriptKey(ScriptInlineFS{FS: fsx("x"), Path: "y"}, FormatDefault{}, ""),
-		"script inline fs named":       scriptKey(ScriptInlineFS{FS: fsx("x"), Path: "x", Name: "n"}, FormatDefault{}, ""),
-		"script inline fs named other": scriptKey(ScriptInlineFS{FS: fsx("x"), Path: "x", Name: "m"}, FormatDefault{}, ""),
+		"script inline fs named":       scriptKey(ScriptInlineFS{FS: fsx("x"), Path: "x", Key: "n"}, FormatDefault{}, ""),
+		"script inline fs named other": scriptKey(ScriptInlineFS{FS: fsx("x"), Path: "x", Key: "m"}, FormatDefault{}, ""),
 		"style":                        styleKey(StyleString{Content: "x"}, false),
 		"style minify":                 styleKey(StyleString{Content: "x"}, true),
 		"style path":                   styleKey(StylePath{Path: "x"}, false),
 		"style fs content":             styleKey(StyleFS{FS: fsx("n"), Path: "x"}, false),
 		"style fs other content":       styleKey(StyleFS{FS: fsx("m"), Path: "x"}, false),
 		"style fs other path":          styleKey(StyleFS{FS: fsx("n"), Path: "y"}, false),
-		"style fs named":               styleKey(StyleFS{FS: fsx("n"), Path: "x", Name: "n"}, false),
-		"style fs named other":         styleKey(StyleFS{FS: fsx("n"), Path: "x", Name: "m"}, false),
+		"style fs named":               styleKey(StyleFS{FS: fsx("n"), Path: "x", Key: "n"}, false),
+		"style fs named other":         styleKey(StyleFS{FS: fsx("n"), Path: "x", Key: "m"}, false),
+		"static keyed":                 staticKey(StaticString{Content: "x", Key: "k"}, ""),
+		"static keyed other":           staticKey(StaticString{Content: "x", Key: "m"}, ""),
+		"static keyed as content":      staticKey(StaticString{Content: "k"}, ""),
+		"static keyed typed":           staticKey(StaticString{Content: "x", Key: "k"}, "text/plain"),
+		"static path keyed":            staticKey(StaticPath{Path: "x", Key: "k"}, ""),
+		"script keyed":                 scriptKey(ScriptString{Content: "x", Kind: KindJS, Key: "k"}, FormatDefault{}, ""),
+		"script keyed ts":              scriptKey(ScriptString{Content: "x", Kind: KindTS, Key: "k"}, FormatDefault{}, ""),
+		"script keyed raw":             scriptKey(ScriptString{Content: "x", Kind: KindJS, Key: "k"}, FormatRaw{}, ""),
+		"script keyed inline":          scriptKey(ScriptInlineString{Content: "x", Kind: KindJS, Key: "k"}, FormatDefault{}, ""),
+		"script keyed inline ts":       scriptKey(ScriptInlineString{Content: "x", Kind: KindTS, Key: "k"}, FormatDefault{}, ""),
+		"script path keyed":            scriptKey(ScriptPath{Path: "x", Key: "k"}, FormatDefault{}, ""),
+		"script inline path keyed":     scriptKey(ScriptInlinePath{Path: "x", Key: "k"}, FormatDefault{}, ""),
+		"style keyed":                  styleKey(StyleString{Content: "x", Key: "k"}, false),
+		"style keyed minify":           styleKey(StyleString{Content: "x", Key: "k"}, true),
+		"style path keyed":             styleKey(StylePath{Path: "x", Key: "k"}, false),
 	}
 	seen := map[[16]byte]string{}
 	for name, key := range keys {
@@ -535,6 +550,14 @@ func TestKeysDistinct(t *testing.T) {
 		{scriptKey(ScriptBytes{Content: []byte("x"), Kind: KindJS}, FormatRaw{}, ""), scriptKey(js, FormatRaw{}, "")},
 		{scriptKey(ScriptInlineBytes{Content: []byte("x"), Kind: KindJS}, FormatRaw{}, ""), scriptKey(ScriptInlineString{Content: "x", Kind: KindJS}, FormatRaw{}, "")},
 		{styleKey(StyleBytes{Content: []byte("x")}, true), styleKey(StyleString{Content: "x"}, true)},
+		{staticKey(StaticBytes{Content: []byte("a"), Key: "k"}, ""), staticKey(StaticString{Content: "b", Key: "k"}, "")},
+		{scriptKey(ScriptBytes{Content: []byte("a"), Key: "k"}, FormatRaw{}, ""), scriptKey(ScriptString{Content: "b", Key: "k"}, FormatRaw{}, "")},
+		{scriptKey(ScriptInlineBytes{Content: []byte("a"), Key: "k"}, FormatRaw{}, ""), scriptKey(ScriptInlineString{Content: "b", Key: "k"}, FormatRaw{}, "")},
+		{styleKey(StyleBytes{Content: []byte("a"), Key: "k"}, true), styleKey(StyleString{Content: "b", Key: "k"}, true)},
+		{staticKey(StaticFS{FS: fsx("a"), Path: "x", Key: "k"}, ""), staticKey(StaticFS{FS: fsx("b"), Path: "x", Key: "k"}, "")},
+		{scriptKey(ScriptFS{FS: fsx("a"), Path: "x", Key: "k"}, FormatRaw{}, ""), scriptKey(ScriptFS{FS: fsx("b"), Path: "x", Key: "k"}, FormatRaw{}, "")},
+		{scriptKey(ScriptInlineFS{FS: fsx("a"), Path: "x", Key: "k"}, FormatRaw{}, ""), scriptKey(ScriptInlineFS{FS: fsx("b"), Path: "x", Key: "k"}, FormatRaw{}, "")},
+		{styleKey(StyleFS{FS: fsx("a"), Path: "x", Key: "k"}, true), styleKey(StyleFS{FS: fsx("b"), Path: "x", Key: "k"}, true)},
 	}
 	for i, pair := range same {
 		if pair[0] != pair[1] {

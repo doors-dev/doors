@@ -38,9 +38,9 @@ type SourceHandler interface {
 // SourceStatic is content Doors reads up front.
 type SourceStatic interface {
 	SourceHandler
-	StaticEntry() resources.StaticEntry
-	scriptEntry(inline bool, ts bool) resources.ScriptEntry
-	styleEntry() resources.StyleEntry
+	StaticEntry(key string) resources.StaticEntry
+	scriptEntry(inline bool, ts bool, key string) resources.ScriptEntry
+	styleEntry(key string) resources.StyleEntry
 }
 
 // SourceFS serves the file at Entry from FS.
@@ -56,30 +56,34 @@ func (s SourceFS) Handler() HandlerFunc {
 	}
 }
 
-func (s SourceFS) StaticEntry() resources.StaticEntry {
+func (s SourceFS) StaticEntry(key string) resources.StaticEntry {
 	return resources.StaticFS{
 		FS:   s.FS,
 		Path: s.Entry,
+		Key:  key,
 	}
 }
 
-func (s SourceFS) scriptEntry(inline bool, ts bool) resources.ScriptEntry {
+func (s SourceFS) scriptEntry(inline bool, ts bool, key string) resources.ScriptEntry {
 	if inline {
 		return resources.ScriptInlineFS{
 			FS:   s.FS,
 			Path: s.Entry,
+			Key:  key,
 		}
 	}
 	return resources.ScriptFS{
 		FS:   s.FS,
 		Path: s.Entry,
+		Key:  key,
 	}
 }
 
-func (s SourceFS) styleEntry() resources.StyleEntry {
+func (s SourceFS) styleEntry(key string) resources.StyleEntry {
 	return resources.StyleFS{
 		FS:   s.FS,
 		Path: s.Entry,
+		Key:  key,
 	}
 }
 
@@ -99,26 +103,30 @@ func (s SourceLocalFS) Handler() HandlerFunc {
 	}
 }
 
-func (s SourceLocalFS) StaticEntry() resources.StaticEntry {
+func (s SourceLocalFS) StaticEntry(key string) resources.StaticEntry {
 	return resources.StaticPath{
 		Path: string(s),
+		Key:  key,
 	}
 }
 
-func (s SourceLocalFS) scriptEntry(inline bool, ts bool) resources.ScriptEntry {
+func (s SourceLocalFS) scriptEntry(inline bool, ts bool, key string) resources.ScriptEntry {
 	if inline {
 		return resources.ScriptInlinePath{
 			Path: string(s),
+			Key:  key,
 		}
 	}
 	return resources.ScriptPath{
 		Path: string(s),
+		Key:  key,
 	}
 }
 
-func (s SourceLocalFS) styleEntry() resources.StyleEntry {
+func (s SourceLocalFS) styleEntry(key string) resources.StyleEntry {
 	return resources.StylePath{
 		Path: string(s),
+		Key:  key,
 	}
 }
 
@@ -138,13 +146,14 @@ func (s SourceBytes) Handler() HandlerFunc {
 	}
 }
 
-func (s SourceBytes) StaticEntry() resources.StaticEntry {
+func (s SourceBytes) StaticEntry(key string) resources.StaticEntry {
 	return resources.StaticBytes{
 		Content: s,
+		Key:     key,
 	}
 }
 
-func (s SourceBytes) scriptEntry(inline bool, ts bool) resources.ScriptEntry {
+func (s SourceBytes) scriptEntry(inline bool, ts bool, key string) resources.ScriptEntry {
 	kind := resources.KindJS
 	if ts {
 		kind = resources.KindTS
@@ -153,17 +162,20 @@ func (s SourceBytes) scriptEntry(inline bool, ts bool) resources.ScriptEntry {
 		return resources.ScriptInlineBytes{
 			Content: s,
 			Kind:    kind,
+			Key:     key,
 		}
 	}
 	return resources.ScriptBytes{
 		Content: s,
 		Kind:    kind,
+		Key:     key,
 	}
 }
 
-func (s SourceBytes) styleEntry() resources.StyleEntry {
+func (s SourceBytes) styleEntry(key string) resources.StyleEntry {
 	return resources.StyleBytes{
 		Content: s,
+		Key:     key,
 	}
 }
 
@@ -232,13 +244,14 @@ func (s SourceString) Handler() HandlerFunc {
 	}
 }
 
-func (s SourceString) StaticEntry() resources.StaticEntry {
+func (s SourceString) StaticEntry(key string) resources.StaticEntry {
 	return resources.StaticString{
 		Content: string(s),
+		Key:     key,
 	}
 }
 
-func (s SourceString) scriptEntry(inline bool, ts bool) resources.ScriptEntry {
+func (s SourceString) scriptEntry(inline bool, ts bool, key string) resources.ScriptEntry {
 	kind := resources.KindJS
 	if ts {
 		kind = resources.KindTS
@@ -247,17 +260,20 @@ func (s SourceString) scriptEntry(inline bool, ts bool) resources.ScriptEntry {
 		return resources.ScriptInlineString{
 			Content: string(s),
 			Kind:    kind,
+			Key:     key,
 		}
 	}
 	return resources.ScriptString{
 		Content: string(s),
 		Kind:    kind,
+		Key:     key,
 	}
 }
 
-func (s SourceString) styleEntry() resources.StyleEntry {
+func (s SourceString) styleEntry(key string) resources.StyleEntry {
 	return resources.StyleString{
 		Content: string(s),
+		Key:     key,
 	}
 }
 

@@ -53,7 +53,7 @@ func (rs *registry) init() {
 	ScriptFS{
 		FS:   internal.ClientSrc,
 		Path: "index.ts",
-		Name: "doors",
+		Key:  "doors",
 	}.Apply(&opt)
 	FormatIIFE{
 		GlobalName: "_d0r",

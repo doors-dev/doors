@@ -19,6 +19,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"maps"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -27,6 +28,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"testing/fstest"
 	"time"
 
 	"github.com/doors-dev/gox"
@@ -534,5 +536,100 @@ func TestResourceUnsupportedAttr(t *testing.T) {
 				t.Fatalf("no render error %q; page %q, logs %q", tc.want, page, logs)
 			}
 		})
+	}
+}
+
+// A Key set in code reaches the cache through every tag form: the file is read for the first page only, forms that
+// build the same thing share one URL, and inline output keeps its own.
+func TestResourceKeyTags(t *testing.T) {
+	var opens atomic.Int32
+	files := countFS{fstest.MapFS{
+		"a.js":  {Data: []byte("console.log(1)")},
+		"a.css": {Data: []byte("a { top: 1px }")},
+		"a.svg": {Data: []byte("<svg/>")},
+	}, &opens}
+	js, css, svg := ResourceFS(files, "a.js"), ResourceFS(files, "a.css"), ResourceFS(files, "a.svg")
+	sheet := tagAttr{"rel", "stylesheet"}
+	tags := []struct {
+		id    string
+		tag   string
+		void  bool
+		mod   gox.Modify
+		attrs []tagAttr
+	}{
+		{"css-chain", "link", true, nil, []tagAttr{sheet, {"href", css.Style().Key("k")}}},
+		{"css-plain", "link", true, nil, []tagAttr{sheet, {"href", css.Key("k")}}},
+		{"css-mod", "link", true, css.Style().Key("k"), []tagAttr{sheet}},
+		{"css-plain-mod", "link", true, css.Key("k"), []tagAttr{sheet}},
+		{"css-none", "link", true, nil, []tagAttr{sheet, {"href", ResourceString("a{top:2px}").Style()}}},
+		{"css-first", "link", true, nil, []tagAttr{sheet, {"href", ResourceString("a{top:3px}").Style().Key("s")}}},
+		{"css-second", "link", true, nil, []tagAttr{sheet, {"href", ResourceString("a{top:2px}").Style().Key("s")}}},
+		{"js-chain", "script", false, nil, []tagAttr{{"src", js.Script().Key("k")}}},
+		{"js-plain", "script", false, nil, []tagAttr{{"src", js.Key("k")}}},
+		{"js-mod", "script", false, js.Script().Key("k"), nil},
+		{"js-raw", "script", false, nil, []tagAttr{{"src", js.Key("k")}, {"raw", true}}},
+		{"js-raw-chain", "script", false, nil, []tagAttr{{"src", js.Script().Raw().Key("k")}}},
+		{"js-inline", "script", false, nil, []tagAttr{{"src", js.Key("k")}, {"inline", true}}},
+		{"svg-chain", "img", true, nil, []tagAttr{{"src", svg.Key("k").ContentType("image/svg+xml").Cache()}}},
+		{"svg-plain", "img", true, nil, []tagAttr{{"src", svg.Key("k")}, {"type", "image/svg+xml"}, {"cache", true}}},
+	}
+	logs := &syncBuffer{}
+	srv := headServer(t, stageApp(logs, func(cur gox.Cursor) error {
+		for _, tag := range tags {
+			if err := stageTag(cur, tag.tag, tag.void, tag.mod, append([]tagAttr{{"id", tag.id}}, tag.attrs...)...); err != nil {
+				return err
+			}
+		}
+		return nil
+	}), false)
+	load := func() (map[string]string, int32) {
+		_, body := headDo(t, headClient(t, srv, true), http.MethodGet, srv.URL+"/", false)
+		urls := map[string]string{}
+		for _, tag := range tags {
+			name := "src"
+			if tag.tag == "link" {
+				name = "href"
+			}
+			urls[tag.id] = stageAttr(t, string(body), tag.id, name)
+		}
+		return urls, opens.Load()
+	}
+	first, built := load()
+	for range 3 {
+		if again, n := load(); !maps.Equal(again, first) || n != built {
+			t.Fatalf("expected the first page only to read files: %d reads, then %d; URLs %v, then %v", built, n, first, again)
+		}
+	}
+	for _, group := range [][]string{
+		{"css-chain", "css-plain", "css-mod", "css-plain-mod"},
+		{"css-first", "css-second"},
+		{"js-chain", "js-plain", "js-mod"},
+		{"js-raw", "js-raw-chain"},
+		{"svg-chain", "svg-plain"},
+	} {
+		for _, id := range group[1:] {
+			if first[id] != first[group[0]] {
+				t.Errorf("%s and %s: URLs %q and %q", group[0], id, first[group[0]], first[id])
+			}
+		}
+	}
+	c := headClient(t, srv, false)
+	for id, want := range map[string]string{
+		"css-chain":  "a{top:1px}",
+		"css-none":   "a{top:2px}",
+		"css-second": "a{top:3px}",
+		"js-raw":     "console.log(1)",
+		"js-inline":  "_d0r(document.currentScript",
+		"svg-chain":  "<svg/>",
+	} {
+		if _, body := headDo(t, c, http.MethodGet, srv.URL+first[id], false); !strings.Contains(string(body), want) {
+			t.Errorf("%s: content %q, want %q in it", id, body, want)
+		}
+	}
+	if _, body := headDo(t, c, http.MethodGet, srv.URL+first["js-chain"], false); strings.Contains(string(body), "_d0r") {
+		t.Errorf("js-chain got the inline build: %q", body)
+	}
+	if out := logs.String(); strings.Contains(out, "ERROR") {
+		t.Errorf("unexpected log %q", out)
 	}
 }

@@ -63,7 +63,7 @@ type StaticEntry interface {
 type StaticFS struct {
 	FS   fs.FS
 	Path string
-	Name string
+	Key  string
 }
 
 func (e StaticFS) Read() ([]byte, error) {
@@ -73,9 +73,9 @@ func (e StaticFS) Read() ([]byte, error) {
 func (e StaticFS) entryID(w idWriter) {
 	w.WriteString("fs")
 	w.WriteString(e.Path)
-	w.WriteString(e.Name)
+	w.WriteString(e.Key)
 	var b []byte
-	if e.Name == "" {
+	if e.Key == "" {
 		b, _ = e.Read()
 	}
 	w.Write(b)
@@ -83,6 +83,7 @@ func (e StaticFS) entryID(w idWriter) {
 
 type StaticPath struct {
 	Path string
+	Key  string
 }
 
 func (e StaticPath) Read() ([]byte, error) {
@@ -92,10 +93,12 @@ func (e StaticPath) Read() ([]byte, error) {
 func (e StaticPath) entryID(w idWriter) {
 	w.WriteString("path")
 	w.WriteString(e.Path)
+	w.WriteString(e.Key)
 }
 
 type StaticBytes struct {
 	Content []byte
+	Key     string
 }
 
 func (e StaticBytes) Read() ([]byte, error) {
@@ -104,11 +107,15 @@ func (e StaticBytes) Read() ([]byte, error) {
 
 func (e StaticBytes) entryID(w idWriter) {
 	w.WriteString("content")
-	w.Write(e.Content)
+	w.WriteString(e.Key)
+	if e.Key == "" {
+		w.Write(e.Content)
+	}
 }
 
 type StaticString struct {
 	Content string
+	Key     string
 }
 
 func (e StaticString) Read() ([]byte, error) {
@@ -117,7 +124,10 @@ func (e StaticString) Read() ([]byte, error) {
 
 func (e StaticString) entryID(w idWriter) {
 	w.WriteString("content")
-	w.WriteString(e.Content)
+	w.WriteString(e.Key)
+	if e.Key == "" {
+		w.WriteString(e.Content)
+	}
 }
 
 type ScriptEntry interface {
@@ -129,7 +139,7 @@ type ScriptEntry interface {
 type ScriptFS struct {
 	FS   fs.FS
 	Path string
-	Name string
+	Key  string
 }
 
 func (e ScriptFS) Read() ([]byte, error) {
@@ -145,9 +155,9 @@ func (e ScriptFS) Apply(opt *api.BuildOptions) error {
 func (e ScriptFS) entryID(w idWriter) {
 	w.WriteString("fs")
 	w.WriteString(e.Path)
-	w.WriteString(e.Name)
+	w.WriteString(e.Key)
 	var b []byte
-	if e.Name == "" {
+	if e.Key == "" {
 		b, _ = e.Read()
 	}
 	w.Write(b)
@@ -156,7 +166,7 @@ func (e ScriptFS) entryID(w idWriter) {
 type ScriptInlineFS struct {
 	FS   fs.FS
 	Path string
-	Name string
+	Key  string
 }
 
 func inlineScriptArgs(kind Kind) string {
@@ -196,9 +206,9 @@ func (e ScriptInlineFS) Apply(opt *api.BuildOptions) error {
 func (e ScriptInlineFS) entryID(w idWriter) {
 	w.WriteString("inline_fs")
 	w.WriteString(e.Path)
-	w.WriteString(e.Name)
+	w.WriteString(e.Key)
 	var b []byte
-	if e.Name == "" {
+	if e.Key == "" {
 		b, _ = e.Read()
 	}
 	w.Write(b)
@@ -206,6 +216,7 @@ func (e ScriptInlineFS) entryID(w idWriter) {
 
 type ScriptPath struct {
 	Path string
+	Key  string
 }
 
 func (e ScriptPath) Read() ([]byte, error) {
@@ -220,6 +231,7 @@ func (e ScriptPath) Apply(opt *api.BuildOptions) error {
 func (e ScriptPath) entryID(w idWriter) {
 	w.WriteString("path")
 	w.WriteString(e.Path)
+	w.WriteString(e.Key)
 }
 
 type Kind int
@@ -254,6 +266,7 @@ func (e Kind) String() string {
 type ScriptBytes struct {
 	Content []byte
 	Kind    Kind
+	Key     string
 }
 
 func (e ScriptBytes) Read() ([]byte, error) {
@@ -272,11 +285,15 @@ func (e ScriptBytes) Apply(opt *api.BuildOptions) error {
 func (e ScriptBytes) entryID(w idWriter) {
 	w.WriteString("content")
 	w.WriteString(e.Kind.String())
-	w.Write(e.Content)
+	w.WriteString(e.Key)
+	if e.Key == "" {
+		w.Write(e.Content)
+	}
 }
 
 type ScriptInlinePath struct {
 	Path string
+	Key  string
 }
 
 func (e ScriptInlinePath) Read() ([]byte, error) {
@@ -303,11 +320,13 @@ func (e ScriptInlinePath) Apply(opt *api.BuildOptions) error {
 func (e ScriptInlinePath) entryID(w idWriter) {
 	w.WriteString("inline_path")
 	w.WriteString(e.Path)
+	w.WriteString(e.Key)
 }
 
 type ScriptInlineString struct {
 	Content string
 	Kind    Kind
+	Key     string
 }
 
 func (e ScriptInlineString) Read() ([]byte, error) {
@@ -326,12 +345,16 @@ func (e ScriptInlineString) Apply(opt *api.BuildOptions) error {
 func (e ScriptInlineString) entryID(w idWriter) {
 	w.WriteString("inline_content")
 	w.WriteString(e.Kind.String())
-	w.WriteString(e.Content)
+	w.WriteString(e.Key)
+	if e.Key == "" {
+		w.WriteString(e.Content)
+	}
 }
 
 type ScriptInlineBytes struct {
 	Content []byte
 	Kind    Kind
+	Key     string
 }
 
 func (e ScriptInlineBytes) Read() ([]byte, error) {
@@ -350,12 +373,16 @@ func (e ScriptInlineBytes) Apply(opt *api.BuildOptions) error {
 func (e ScriptInlineBytes) entryID(w idWriter) {
 	w.WriteString("inline_content")
 	w.WriteString(e.Kind.String())
-	w.Write(e.Content)
+	w.WriteString(e.Key)
+	if e.Key == "" {
+		w.Write(e.Content)
+	}
 }
 
 type ScriptString struct {
 	Content string
 	Kind    Kind
+	Key     string
 }
 
 func (e ScriptString) Read() ([]byte, error) {
@@ -374,7 +401,10 @@ func (e ScriptString) Apply(opt *api.BuildOptions) error {
 func (e ScriptString) entryID(w idWriter) {
 	w.WriteString("content")
 	w.WriteString(e.Kind.String())
-	w.WriteString(e.Content)
+	w.WriteString(e.Key)
+	if e.Key == "" {
+		w.WriteString(e.Content)
+	}
 }
 
 type ScriptFormat interface {
