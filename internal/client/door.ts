@@ -25,6 +25,7 @@ type Closure = () => void | Promise<void>
 
 const attr = "data-d0r"
 const tag = "d0-r"
+const bodyTag = "d0-b"
 
 const containerSheet = new CSSStyleSheet()
 containerSheet.replaceSync(`${tag}{display:contents}`)
@@ -73,7 +74,19 @@ function getParentId(el: Element): number {
 	return getSelfId(parent)!
 }
 
-
+function parse(range: Range, content: string): DocumentFragment {
+	const fragment = range.createContextualFragment(content)
+	const el = fragment.firstElementChild
+	if (el?.localName === bodyTag) {
+		const body = document.createElement("body")
+		for (const a of Array.from(el.attributes)) {
+			body.setAttributeNode(a.cloneNode() as Attr)
+		}
+		body.append(...el.childNodes)
+		el.replaceWith(body)
+	}
+	return fragment
+}
 
 class Doors {
 	private elements = new Map<number, DoorElement>()
@@ -170,7 +183,7 @@ class Doors {
 		const range = document.createRange()
 		range.selectNodeContents(door)
 		range.deleteContents()
-		const fragment = range.createContextualFragment(content)
+		const fragment = parse(range, content)
 		this.scan(fragment)
 		range.insertNode(fragment)
 	}
@@ -184,7 +197,7 @@ class Doors {
 		const range = document.createRange()
 		range.selectNode(door)
 		range.deleteContents()
-		const fragment = range.createContextualFragment(content)
+		const fragment = parse(range, content)
 		this.scan(fragment)
 		range.insertNode(fragment)
 	}

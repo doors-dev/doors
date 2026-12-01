@@ -239,6 +239,55 @@ func TestDoorOuterThenInnerKeepsBoth(t *testing.T) {
 	}
 }
 
+// An update sends a <body> container as <d0-b>; the page keeps <body>, and modifiers see body in both.
+func TestDoorBodyContainerTag(t *testing.T) {
+	h := newLifecycleHarness(t, 8)
+	tags := make(chan string, 2)
+	d := &Door{}
+	d.Outer(freeCtx(), gox.Elem(func(cur gox.Cursor) error {
+		if err := cur.Init("body"); err != nil {
+			return err
+		}
+		if err := cur.Modify(gox.ModifyFunc(func(_ context.Context, tag string, attrs gox.Attrs) error {
+			tags <- tag
+			attrs.Get("class").Set("app")
+			return nil
+		})); err != nil {
+			return err
+		}
+		if err := cur.Submit(); err != nil {
+			return err
+		}
+		if err := cur.Text("content"); err != nil {
+			return err
+		}
+		return cur.Close()
+	}))
+	ctx, page, err := h.renderPageHTML(mountDoor(d))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(page, "<body ") || !strings.Contains(page, "</body>") || strings.Contains(page, "d0-b") {
+		t.Fatalf("expected the page to keep <body>, got %q", page)
+	}
+	if vals := drainOp(t, d.Reload(DetachedContext(ctx))); !onlyNils(vals) {
+		t.Fatalf("expected the reload to be applied, got %v", vals)
+	}
+	got := h.client.actions()
+	if len(got) != 1 || got[0].name != "door_replace" {
+		t.Fatalf("expected one replace, got %+v", got)
+	}
+	body := got[0].body
+	if !strings.HasPrefix(body, "<d0-b ") || !strings.HasSuffix(body, ">content</d0-b>") || !strings.Contains(body, `class="app"`) {
+		t.Fatalf("expected a <d0-b> container, got %q", body)
+	}
+	for range 2 {
+		if tag := <-tags; tag != "body" {
+			t.Fatalf("expected the modifier to see body, got %q", tag)
+		}
+	}
+}
+
 // Calls made while Door.Static content renders, and from its OnReady, reach
 // the client after the static markup.
 func TestDoorStaticCallsAfterMarkup(t *testing.T) {

@@ -62,6 +62,13 @@ func (r *nodePrinter) submitContainer() error {
 	for _, mod := range r.mods {
 		openJob.Attrs.AddMod(mod)
 	}
+	if !r.pipe.document && strings.EqualFold(openJob.Tag, "body") {
+		if err := openJob.Attrs.ApplyMods(openJob.Ctx, openJob.Tag); err != nil {
+			return err
+		}
+		openJob.Tag = "d0-b"
+		closeJob.Tag = "d0-b"
+	}
 	if err := r.pipe.presend(openJob); err != nil {
 		return err
 	}

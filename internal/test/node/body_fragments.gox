@@ -1,0 +1,97 @@
+// Copyright 2026 doors dev LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+package door
+
+import (
+	"context"
+
+	"github.com/doors-dev/doors"
+	"github.com/doors-dev/gox"
+)
+
+type BodyEffectPage struct {
+	count doors.Source[int]
+}
+
+func (p *BodyEffectPage) inc(ctx context.Context, _ doors.RequestEvent[doors.PointerEvent]) bool {
+	p.count.Mutate(ctx, func(n int) int {
+		return n + 1
+	})
+	return false
+}
+
+elem (p *BodyEffectPage) Main() {
+	<!doctype html>
+	<html lang="en">
+		<head>
+			<title>body</title>
+		</head>
+		~>(new(doors.Door)) <body class="app" data-quote=`a "b" <c>` (doors.AClick{On: p.inc})>
+			~~
+			n, _ := p.count.Effect(ctx)
+			~~
+			<p id="count">~(n)</p>
+			~(p.count.Bind(elem(n int) {
+				<p id="bind">~(n)</p>
+			}))
+		</body>
+	</html>
+}
+
+type BodySwapPage struct {
+	door doors.Door
+}
+
+func (p *BodySwapPage) swap(to func() gox.Elem) doors.AClick {
+	return doors.AClick{
+		On: func(ctx context.Context, _ doors.RequestEvent[doors.PointerEvent]) bool {
+			p.door.Outer(ctx, to())
+			return false
+		},
+	}
+}
+
+elem (p *BodySwapPage) body() {
+	<body class="app">
+		<p id="in-body">body</p>
+		<button id="to-tag" (p.swap(p.tag))>tag</button>
+		<button id="to-plain" (p.swap(p.plain))>plain</button>
+	</body>
+}
+
+elem (p *BodySwapPage) tag() {
+	<main>
+		<p id="in-tag">tag</p>
+		<button id="to-body" (p.swap(p.body))>body</button>
+	</main>
+}
+
+elem (p *BodySwapPage) plain() {
+	<p id="in-plain">plain</p>
+	<button id="to-body" (p.swap(p.body))>body</button>
+}
+
+elem (p *BodySwapPage) Main() {
+	~~
+	p.door.Outer(ctx, p.body())
+	~~
+	<!doctype html>
+	<html lang="en">
+		<head>
+			<title>body</title>
+		</head>
+		~(&p.door)
+	</html>
+}
