@@ -16,6 +16,7 @@ package doors
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"reflect"
 
@@ -167,23 +168,40 @@ func RouteBeamModel[M any](routes ...BeamRoute[M]) BeamRoute[Location] {
 	}, routes...))
 }
 
+// DeriveModel returns a writable source of path model M derived from source,
+// usually [Router]. Updating it encodes the model back into the location.
+//
+// When the location does not decode into M, the value is an M with the path
+// field set to -1. It panics if M is not a valid path model.
+func DeriveModel[M any](source Source[Location]) Source[M] {
+	_, get, set := modelFuncs[M]()
+	return DeriveSourceEqual(source, get, set, func(a, b M) bool {
+		return reflect.DeepEqual(a, b)
+	})
+}
+
+// DeriveBeamModel returns a beam of path model M derived from beam.
+//
+// When the location does not decode into M, the value is an M with the path
+// field set to -1. It panics if M is not a valid path model.
+func DeriveBeamModel[M any](beam Beam[Location]) Beam[M] {
+	_, get, _ := modelFuncs[M]()
+	return DeriveBeamEqual(beam, get, func(a, b M) bool {
+		return reflect.DeepEqual(a, b)
+	})
+}
+
 func modelFuncs[M any]() (func(Location) bool, func(Location) M, func(Location, M) Location) {
 	a, err := path.GetModelAdapter[M]()
 	if err != nil {
-		slog.Error("Model adapter error", "error", err)
+		panic(fmt.Errorf("%s: %w", reflect.TypeFor[M](), err))
 	}
 	match := func(l Location) bool {
-		if err != nil {
-			return false
-		}
 		_, ok := a.Decode(l)
 		return ok
 	}
 	get := func(l Location) M {
-		m, ok := a.Decode(l)
-		if !ok {
-			return *new(M)
-		}
+		m, _ := a.Decode(l)
 		return *m
 	}
 	set := func(prev Location, m M) Location {

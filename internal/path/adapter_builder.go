@@ -56,6 +56,7 @@ func (a adapterBuilder) build() (adapter, error) {
 		prefix = &branch
 	}
 	return adapter{
+		marker:     a.marker,
 		prefix:     prefix,
 		branches:   branches,
 		queryField: a.queryField,

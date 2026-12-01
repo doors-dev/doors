@@ -829,10 +829,6 @@ type rtPathSettings struct {
 	V int `/:"settings"`
 }
 
-type rtPathBad struct {
-	X string
-}
-
 type rtPathQuery struct {
 	V    int     `/:"q"`
 	Tag  *string `query:"tag"`
@@ -3797,24 +3793,6 @@ func TestRouteModelTransitions(t *testing.T) {
 				{uri: "/other", want: "404"},
 				{uri: "/item/5", want: "INT"},
 				{uri: "/item/abc", want: "NAME", counts: rtN{"render:NAME": 2, "render:INT": 1, "clean:INT": 1, "render:404": 1}},
-			},
-		},
-		rtModelCase{
-			name: "adapter-error",
-			uri:  "/a",
-			routes: func(b bool, r *rtRec) []SourceRoute[Location] {
-				return []SourceRoute[Location]{
-					rtModel[rtPathBad](b, rtOnce[rtPathBad](b, r, "BAD")),
-					rtModel[int](b, rtOnce[int](b, r, "INT")),
-					rtModel[rtPathA](b, rtOnce[rtPathA](b, r, "A")),
-					rtComp[Location](r, "404"),
-				}
-			},
-			initial: "A",
-			steps: []rtLocStep{
-				{uri: "/zzz", want: "404"},
-				{uri: "/", want: "404", quiet: true},
-				{uri: "/a", want: "A", counts: rtN{"render:BAD": 0, "render:INT": 0, "render:A": 2, "render:404": 1}},
 			},
 		},
 	)

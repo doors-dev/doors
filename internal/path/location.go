@@ -22,7 +22,6 @@ import (
 	"strings"
 )
 
-// Location is a URL path plus query string, held in decoded form.
 type Location struct {
 	// Segments are the path segments, decoded and without the separating
 	// slashes. Empty means the root path.
@@ -93,13 +92,10 @@ func (l Location) String() string {
 	return b.String()
 }
 
-// EqualLocation reports whether a and b encode the same path and query.
 func EqualLocation(a, b Location) bool {
 	return slices.Equal(a.Segments, b.Segments) && maps.EqualFunc(a.Query, b.Query, slices.Equal)
 }
 
-// NewLocationFromEscapedURI parses s into a [Location]. If s is not a valid
-// URL reference, it returns the zero Location.
 func NewLocationFromEscapedURI(s string) Location {
 	u, err := url.Parse(s)
 	if err != nil {
@@ -108,7 +104,6 @@ func NewLocationFromEscapedURI(s string) Location {
 	return NewLocationFromURL(u)
 }
 
-// NewLocationFromURL decodes u into a [Location].
 func NewLocationFromURL(u *url.URL) Location {
 	parts := make([]string, 0)
 	trimmed := strings.Trim(u.EscapedPath(), "/")
