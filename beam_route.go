@@ -235,6 +235,26 @@ func RouteSource[T any](render func(s Source[T]) gox.Elem) SourceRoute[T] {
 	})
 }
 
+func RouteCallback[T any](f func(ctx context.Context, s Source[T])) SourceRoute[T] {
+	return sourceRouteFunc[T](func(source Source[T]) route[T] {
+		return &callbackRoute[T]{
+			call: func(ctx context.Context) {
+				f(ctx, source)
+			},
+		}
+	})
+}
+
+func RouteCallbackBeam[T any](f func(ctx context.Context, b Beam[T])) BeamRoute[T] {
+	return beamRouteFunc[T](func(beam Beam[T]) route[T] {
+		return &callbackRoute[T]{
+			call: func(ctx context.Context) {
+				f(ctx, beam)
+			},
+		}
+	})
+}
+
 func renderSourceRoutes[T any](source Source[T], routes []SourceRoute[T]) gox.Elem {
 	return renderRoutes(source, func() routesRoute[T] {
 		return newRoutesRoute(routes, source)
@@ -445,6 +465,22 @@ func (sr *compRoute[T]) seek(ctx context.Context, _ T) (gox.Comp, seekResult) {
 }
 
 func (sr *compRoute[T]) keep(ctx context.Context, _ T) (gox.Comp, keepResult) {
+	return nil, keepCheck
+}
+
+type callbackRoute[T any] struct {
+	call func(ctx context.Context)
+}
+
+func (sr *callbackRoute[T]) clean() {
+}
+
+func (sr *callbackRoute[T]) seek(ctx context.Context, _ T) (gox.Comp, seekResult) {
+	sr.call(ctx)
+	return nil, seekDefault
+}
+
+func (sr *callbackRoute[T]) keep(ctx context.Context, _ T) (gox.Comp, keepResult) {
 	return nil, keepCheck
 }
 

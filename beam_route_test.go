@@ -30,6 +30,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 	"weak"
@@ -953,6 +954,8 @@ var (
 	_ func(func(Beam[int]) Beam[string], ...BeamRoute[string]) BeamRoute[int]         = RouteBeamDerive[int, string]
 	_ func(...BeamRoute[rtPathA]) BeamRoute[Location]                                 = RouteBeamModel[rtPathA]
 	_ func(func(Source[int]) gox.Elem) SourceRoute[int]                               = RouteSource[int]
+	_ func(func(context.Context, Source[int])) SourceRoute[int]                       = RouteCallback[int]
+	_ func(func(context.Context, Beam[int])) BeamRoute[int]                           = RouteCallbackBeam[int]
 	_ func(func(int) bool, ...SourceRoute[int]) SourceRoute[int]                      = RouteMatch[int]
 	_ func(int, ...SourceRoute[int]) SourceRoute[int]                                 = RouteValue[int]
 	_ func(func(Source[int]) Source[string], ...SourceRoute[string]) SourceRoute[int] = RouteDerive[int, string]
@@ -5261,4 +5264,57 @@ func TestRouteOracle(t *testing.T) {
 		st.falls == 0 || st.switches == 0 || st.breaks == 0 || st.skips == 0 || st.pairSkips == 0 || st.cached == 0) {
 		t.Fatalf("generator too tame: %d/%d lively, %d blank, %d nil, depth %d, %+v", lively, trees, blanks, nils, deepest, st)
 	}
+}
+
+// A callback leaf calls f from the route decision once per activation, renders nothing and clears the previous branch.
+func TestRouteCallback(t *testing.T) {
+	rtEach(t, func(t *testing.T, b bool) {
+		h := newRT(t)
+		src, other := NewSource(0), NewSource(0)
+		var calls, outlives atomic.Int32
+		var got []any
+		call := func(ctx context.Context, handle any) {
+			calls.Add(1)
+			got = append(got, handle)
+			other.Sub(ctx, func(context.Context, int) bool {
+				outlives.Add(1)
+				return false
+			})
+		}
+		cb := SourceRoute[int](RouteCallback(func(ctx context.Context, s Source[int]) { call(ctx, s) }))
+		if b {
+			cb = RouteCallbackBeam(func(ctx context.Context, bm Beam[int]) { call(ctx, bm) })
+		}
+		h.render(rtSlot("a", rtMount(b, src,
+			rtMatch(b, rtPos, cb),
+			rtComp[int](h.rec, "D"),
+		)))
+		h.expect("a", "D")
+		rtSet(h, src, 1)
+		h.expect("a", "")
+		if n := calls.Load(); n != 1 {
+			t.Fatalf("expected one call on entering the branch, got %d", n)
+		}
+		h.counts(rtN{"render:D": 1, "clean:D": 1})
+		rtSet(h, src, 2)
+		if n := calls.Load(); n != 1 {
+			t.Fatalf("expected no call while the branch stays, got %d", n)
+		}
+		rtSet(h, src, 0)
+		h.expect("a", "D")
+		rtSet(h, other, 1)
+		if n := outlives.Load(); n != 2 {
+			t.Fatalf("expected the callback ctx to belong to the route, not the branch: %d calls", n)
+		}
+		rtSet(h, src, 5)
+		h.expect("a", "")
+		if n := calls.Load(); n != 2 {
+			t.Fatalf("expected a call on entering the branch again, got %d", n)
+		}
+		for _, handle := range got {
+			if handle != any(src) {
+				t.Fatalf("expected the routed source, got %T", handle)
+			}
+		}
+	})
 }
