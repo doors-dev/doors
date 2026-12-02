@@ -112,49 +112,59 @@ func (ma ModelAdapter[M]) Encode(m *M) (Location, error) {
 }
 
 type adapter struct {
-	marker     int
-	prefix     *branch
-	branches   []fieldBranch
+	groups     []pathGroup
 	queryField int
+}
+
+type pathGroup struct {
+	marker   int
+	prefix   *branch
+	branches []branch
 }
 
 func (a adapter) decode(l Location, ref any) bool {
 	v := reflect.ValueOf(ref).Elem()
-	v.Field(a.marker).SetInt(-1)
-	segments := l.Segments
-	var prefixMutations []func()
-	if a.prefix != nil {
-		var ok bool
-		if prefixMutations, ok = a.prefix.decode(v, segments); !ok {
-			return false
-		}
-		segments = segments[a.prefix.len():]
+	for _, g := range a.groups {
+		v.Field(g.marker).SetInt(-1)
 	}
-	for _, branch := range a.branches {
-		mutations, ok := branch.decode(v, segments)
-		if !ok {
-			continue
+	for _, g := range a.groups {
+		segments := l.Segments
+		var prefixMutations []func()
+		if g.prefix != nil {
+			var ok bool
+			if prefixMutations, ok = g.prefix.decode(v, segments); !ok {
+				continue
+			}
+			segments = segments[g.prefix.len():]
 		}
-		mutations = append(mutations, branch.setMarker(v))
-		if a.queryField == -1 {
+		for i, branch := range g.branches {
+			mutations, ok := branch.decode(v, segments)
+			if !ok {
+				continue
+			}
 			mutations = append(mutations, func() {
-				if err := queryDecoder.Decode(ref, l.Query); err != nil {
-					slog.Error("Query decoding error", "error", err)
-				}
+				v.Field(g.marker).SetInt(int64(i))
 			})
-		} else {
-			query := cloneQuery(l.Query)
-			mutations = append(mutations, func() {
-				v.Field(a.queryField).Set(reflect.ValueOf(query))
-			})
+			if a.queryField == -1 {
+				mutations = append(mutations, func() {
+					if err := queryDecoder.Decode(ref, l.Query); err != nil {
+						slog.Error("Query decoding error", "error", err)
+					}
+				})
+			} else {
+				query := cloneQuery(l.Query)
+				mutations = append(mutations, func() {
+					v.Field(a.queryField).Set(reflect.ValueOf(query))
+				})
+			}
+			for _, mutation := range prefixMutations {
+				mutation()
+			}
+			for _, mutation := range mutations {
+				mutation()
+			}
+			return true
 		}
-		for _, mutation := range prefixMutations {
-			mutation()
-		}
-		for _, mutation := range mutations {
-			mutation()
-		}
-		return true
 	}
 	return false
 }
@@ -164,18 +174,22 @@ func (a adapter) encode(m any) (Location, error) {
 	if v.Kind() == reflect.Pointer {
 		v = v.Elem()
 	}
-	var prefixSegments []string
-	if a.prefix != nil {
-		var err error
-		if prefixSegments, err = a.prefix.encode(v); err != nil {
-			return Location{}, err
-		}
-	}
-	for _, b := range a.branches {
-		if !b.getMarker(v) {
+	for _, g := range a.groups {
+		i := int(v.Field(g.marker).Int())
+		if i == -1 {
 			continue
 		}
-		segments, err := b.encode(v)
+		if i < 0 || i >= len(g.branches) {
+			break
+		}
+		var prefixSegments []string
+		if g.prefix != nil {
+			var err error
+			if prefixSegments, err = g.prefix.encode(v); err != nil {
+				return Location{}, err
+			}
+		}
+		segments, err := g.branches[i].encode(v)
 		if err != nil {
 			return Location{}, err
 		}

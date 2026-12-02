@@ -23,16 +23,8 @@ import (
 	"github.com/doors-dev/doors/internal/common"
 )
 
-func newFieldBranch(index int, patternIndex int, path string, fields map[string]field) (fieldBranch, error) {
-	b, err := newBranch(path, fields, true)
-	if err != nil {
-		return fieldBranch{}, err
-	}
-	return fieldBranch{
-		fieldIndex:   index,
-		patternIndex: patternIndex,
-		branch:       b,
-	}, nil
+func newFieldBranch(path string, fields map[string]field) (branch, error) {
+	return newBranch(path, fields, true)
 }
 
 func newPrefixBranch(path string, fields map[string]field) (branch, error) {
@@ -105,22 +97,6 @@ func newBranch(path string, fields map[string]field, tail bool) (branch, error) 
 		}
 	}
 	return b, nil
-}
-
-type fieldBranch struct {
-	fieldIndex   int
-	patternIndex int
-	branch
-}
-
-func (b fieldBranch) getMarker(m reflect.Value) bool {
-	return m.Field(b.fieldIndex).Int() == int64(b.patternIndex)
-}
-
-func (b fieldBranch) setMarker(m reflect.Value) func() {
-	return func() {
-		m.Field(b.fieldIndex).SetInt(int64(b.patternIndex))
-	}
 }
 
 type branch struct {

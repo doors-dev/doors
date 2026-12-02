@@ -23,11 +23,15 @@ import (
 	"github.com/doors-dev/doors/internal/common"
 )
 
+type pathField struct {
+	marker   int
+	prefix   string
+	variants []string
+}
+
 type adapterBuilder struct {
 	sample     any
-	marker     int
-	prefix     string
-	path       []string
+	path       []pathField
 	fields     map[string]field
 	queryField int
 }
@@ -39,26 +43,32 @@ func (a adapterBuilder) build() (adapter, error) {
 	if len(a.path) == 0 {
 		return adapter{}, fmt.Errorf("%w: no path patterns provided in the path model struct", common.ErrPathModel)
 	}
-	branches := make([]fieldBranch, 0, len(a.path))
-	for i, path := range a.path {
-		branch, err := newFieldBranch(a.marker, i, path, a.fields)
-		if err != nil {
-			return adapter{}, err
+	groups := make([]pathGroup, 0, len(a.path))
+	for _, path := range a.path {
+		branches := make([]branch, 0, len(path.variants))
+		for _, variant := range path.variants {
+			branch, err := newFieldBranch(variant, a.fields)
+			if err != nil {
+				return adapter{}, err
+			}
+			branches = append(branches, branch)
 		}
-		branches = append(branches, branch)
-	}
-	var prefix *branch
-	if a.prefix != "" {
-		branch, err := newPrefixBranch(a.prefix, a.fields)
-		if err != nil {
-			return adapter{}, err
+		var prefix *branch
+		if path.prefix != "" {
+			branch, err := newPrefixBranch(path.prefix, a.fields)
+			if err != nil {
+				return adapter{}, err
+			}
+			prefix = &branch
 		}
-		prefix = &branch
+		groups = append(groups, pathGroup{
+			marker:   path.marker,
+			prefix:   prefix,
+			branches: branches,
+		})
 	}
 	return adapter{
-		marker:     a.marker,
-		prefix:     prefix,
-		branches:   branches,
+		groups:     groups,
 		queryField: a.queryField,
 	}, nil
 }
@@ -87,8 +97,8 @@ func (a *adapterBuilder) scanFields() error {
 			if !strings.Contains(name, "/") {
 				continue
 			}
-			if len(a.path) != 0 {
-				return fmt.Errorf("%w: only one path tag is allowed", common.ErrPathModel)
+			if pathTag {
+				return fmt.Errorf("%w: path field %q must have only one path tag", common.ErrPathModel, f.Name)
 			}
 			if !f.IsExported() {
 				return fmt.Errorf("%w: path field %q must be exported", common.ErrPathModel, f.Name)
@@ -163,11 +173,15 @@ func (a *adapterBuilder) addField(f reflect.StructField, index int) {
 }
 
 func (a *adapterBuilder) addPath(f reflect.StructField, prefix string, path string) {
-	a.marker = f.Index[0]
-	a.prefix = trim(prefix)
+	var variants []string
 	for variant := range strings.SplitSeq(path, "|") {
-		a.path = append(a.path, trim(variant))
+		variants = append(variants, trim(variant))
 	}
+	a.path = append(a.path, pathField{
+		marker:   f.Index[0],
+		prefix:   trim(prefix),
+		variants: variants,
+	})
 }
 
 func trim(path string) string {

@@ -267,6 +267,66 @@ func TestDecodeBranchFallbackDoesNotLeakMutations(t *testing.T) {
 	}
 }
 
+func TestMultiplePathFieldsDecode(t *testing.T) {
+	type page struct {
+		Post int `"/posts/:ID":"view | edit"`
+		List int `/:"posts | posts/:Slug | posts/:Slug/edit"`
+		ID   int
+		Slug string
+	}
+	adapter, err := GetModelAdapter[page]()
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, ok := adapter.Decode(NewLocationFromEscapedURI("/posts/42/edit"))
+	if !ok || decoded.Post != 1 || decoded.List != -1 || decoded.ID != 42 || decoded.Slug != "" {
+		t.Fatalf("expected first matching path field to win, got %#v %v", decoded, ok)
+	}
+	decoded, ok = adapter.Decode(NewLocationFromEscapedURI("/posts/hello"))
+	if !ok || decoded.Post != -1 || decoded.List != 1 || decoded.Slug != "hello" {
+		t.Fatalf("expected second path field to decode, got %#v %v", decoded, ok)
+	}
+	decoded, ok = adapter.Decode(NewLocationFromEscapedURI("/posts/42"))
+	if !ok || decoded.Post != -1 || decoded.List != 1 || decoded.ID != 0 || decoded.Slug != "42" {
+		t.Fatalf("expected fallthrough to second path field without first prefix capture, got %#v %v", decoded, ok)
+	}
+	decoded, ok = adapter.Decode(NewLocationFromEscapedURI("/users/7"))
+	if ok || decoded.Post != -1 || decoded.List != -1 {
+		t.Fatalf("expected unmatched path to reject with every path field -1, got %#v %v", decoded, ok)
+	}
+}
+
+func TestMultiplePathFieldsEncode(t *testing.T) {
+	type page struct {
+		Docs    int `/docs:"intro | :Slug"`
+		License int `/license:"mit | apache"`
+		Slug    string
+	}
+	adapter, err := GetModelAdapter[page]()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for uri, model := range map[string]page{
+		"/license/apache": {Docs: -1, License: 1},
+		"/docs/guide":     {Docs: 1, License: 0, Slug: "guide"},
+		"/docs/intro":     {License: 1},
+	} {
+		encoded, err := adapter.Encode(&model)
+		if err != nil || encoded.String() != uri {
+			t.Fatalf("encoded %#v as %q %v, want %q", model, encoded.String(), err, uri)
+		}
+	}
+	if _, err := adapter.Encode(&page{Docs: -1, License: -1}); err == nil {
+		t.Fatal("expected model with every path field -1 to fail encoding")
+	}
+	if _, err := adapter.Encode(&page{Docs: 2}); err == nil {
+		t.Fatal("expected missing variant to fail encoding instead of falling through")
+	}
+	if _, err := adapter.Encode(&page{Docs: -2}); err == nil {
+		t.Fatal("expected negative variant to fail encoding")
+	}
+}
+
 func TestDecodeSwallowsQueryErrors(t *testing.T) {
 	type page struct {
 		View int `/:""`
@@ -504,14 +564,6 @@ func TestPathValidationErrors(t *testing.T) {
 	}
 	if _, err := GetModelAdapter[boolPath](); err == nil {
 		t.Fatal("expected bool path field to fail")
-	}
-
-	type twoPathFields struct {
-		Docs    int `/docs:"intro"`
-		License int `/license:"mit"`
-	}
-	if _, err := GetModelAdapter[twoPathFields](); err == nil {
-		t.Fatal("expected two path fields to fail")
 	}
 
 	type twoPathTags struct {
