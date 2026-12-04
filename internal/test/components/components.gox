@@ -194,6 +194,18 @@ elem (f *LinksFragment) Main() {
 			alert(message)
 		})
 	</script>
+	~>doors.AClick{
+		On: func(ctx context.Context, r doors.RequestEvent[doors.PointerEvent]) bool {
+			r.After(doors.ActionEmit[any]{Name: "echo", Arg: "−10.7 ✓ é 😀"})
+			return false
+		},
+	} <button id="action-emit-unicode">action-emit-unicode</button>
+	<div id="echo-target"></div>
+	<script>
+		$on("echo", (text) => {
+			document.getElementById("echo-target").textContent = text
+		})
+	</script>
 	<div style="height: 1800px"></div>
 	<div id="scroll-target">scroll-target</div>
 }

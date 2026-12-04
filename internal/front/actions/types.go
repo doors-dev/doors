@@ -16,8 +16,11 @@ package actions
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
+	"strings"
 	"time"
+	"unicode/utf16"
 )
 
 type Actions []Action
@@ -39,8 +42,22 @@ func (a Actions) Set(h http.Header) error {
 	if err != nil {
 		return err
 	}
-	h.Set("D0-After", string(b))
+	h.Set("D0-After", asciiJSON(b))
 	return nil
+}
+
+func asciiJSON(b []byte) string {
+	var s strings.Builder
+	for _, r := range string(b) {
+		if r < 0x7f {
+			s.WriteRune(r)
+			continue
+		}
+		for _, u := range utf16.Encode([]rune{r}) {
+			fmt.Fprintf(&s, `\u%04x`, u)
+		}
+	}
+	return s.String()
 }
 
 type Action interface {

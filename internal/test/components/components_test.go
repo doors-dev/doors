@@ -101,6 +101,9 @@ func TestActionHelpers(t *testing.T) {
 		t.Fatal("expected ActionScroll to move the page")
 	}
 
+	test.Click(t, page, "#action-emit-unicode")
+	test.TestContent(t, page, "#echo-target", "−10.7 ✓ é 😀")
+
 	test.ClickNow(t, page, "#raw-assign")
 	<-time.After(300 * time.Millisecond)
 	test.TestContent(t, page, "title", "s")

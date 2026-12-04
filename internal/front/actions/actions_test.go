@@ -260,6 +260,24 @@ func TestInvocationAndActionsJSON(t *testing.T) {
 	if got := headers.Get("D0-After"); got != string(encoded) {
 		t.Fatalf("unexpected D0-After header: %q", got)
 	}
+
+	text := "−10.7 ✓ é 😀 \x7f"
+	unicode := Actions{Scroll{Selector: text}}
+	if err := unicode.Set(headers); err != nil {
+		t.Fatal(err)
+	}
+	got := headers.Get("D0-After")
+	for _, c := range []byte(got) {
+		if c < 0x20 || c >= 0x7f {
+			t.Fatalf("D0-After header %q has byte %#x, want printable ASCII only", got, c)
+		}
+	}
+	if err := json.Unmarshal([]byte(got), &decoded); err != nil {
+		t.Fatal(err)
+	}
+	if decoded[0][1].([]any)[0] != text {
+		t.Fatalf("D0-After header decodes to %#v, want %q", decoded, text)
+	}
 }
 
 func TestPayloadConstructorsAndOutput(t *testing.T) {

@@ -1,4 +1,4 @@
-// Managed by GoX v0.4.0
+// Managed by GoX v0.4.1
 
 //line components.gox:1
 // Copyright 2026 doors dev LLC
@@ -486,23 +486,53 @@ func (f *LinksFragment) Main() gox.Elem {
 			__e = __c.Raw("$on(\"alert\", (message) => {\n\t\t\talert(message)\n\t\t})"); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
+//line components.gox:197
+		__e = (doors.AClick{
+		On: func(ctx context.Context, r doors.RequestEvent[doors.PointerEvent]) bool {
+			r.After(doors.ActionEmit[any]{Name: "echo", Arg: "−10.7 ✓ é 😀"})
+			return false
+		},
+	}).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
+			ctx := __c.Context(); _ = ctx
+			__e = __c.Init("button"); if __e != nil { return }
+			{
+//line components.gox:202
+				__e = __c.Set("id", "action-emit-unicode"); if __e != nil { return }
+				__e = __c.Submit(); if __e != nil { return }
+				__e = __c.Text("action-emit-unicode"); if __e != nil { return }
+			}
+			__e = __c.Close(); if __e != nil { return }
+		return })); if __e != nil { return }
 		__e = __c.Init("div"); if __e != nil { return }
 		{
-//line components.gox:197
+//line components.gox:203
+			__e = __c.Set("id", "echo-target"); if __e != nil { return }
+			__e = __c.Submit(); if __e != nil { return }
+		}
+		__e = __c.Close(); if __e != nil { return }
+		__e = __c.Init("script"); if __e != nil { return }
+		{
+			__e = __c.Submit(); if __e != nil { return }
+			__e = __c.Raw("$on(\"echo\", (text) => {\n\t\t\tdocument.getElementById(\"echo-target\").textContent = text\n\t\t})"); if __e != nil { return }
+		}
+		__e = __c.Close(); if __e != nil { return }
+		__e = __c.Init("div"); if __e != nil { return }
+		{
+//line components.gox:209
 			__e = __c.Set("style", "height: 1800px"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
 		__e = __c.Init("div"); if __e != nil { return }
 		{
-//line components.gox:198
+//line components.gox:210
 			__e = __c.Set("id", "scroll-target"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
 			__e = __c.Text("scroll-target"); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line components.gox:199
+//line components.gox:211
 }
 
 type ProxyFragment struct {
@@ -514,22 +544,22 @@ type ProxyClassComponent struct {
 	test.NoBeam
 }
 
-//line components.gox:210
+//line components.gox:222
 func (ProxyClassComponent) Main() gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
 		__e = __c.Init("button"); if __e != nil { return }
 		{
-//line components.gox:211
+//line components.gox:223
 			__e = __c.Set("id", "proxy-class-component"); if __e != nil { return }
-//line components.gox:211
+//line components.gox:223
 			__e = __c.Set("class", "base-component"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
 			__e = __c.Text("proxy-class-component"); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
 	return })
-//line components.gox:212
+//line components.gox:224
 }
 
 func proxyContainerClass() doors.Classes {
@@ -551,11 +581,11 @@ func proxyDirectMod() gox.Modify {
 	})
 }
 
-//line components.gox:233
+//line components.gox:245
 func (f *ProxyFragment) Main() gox.Elem {
 	return gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
-//line components.gox:234
+//line components.gox:246
 		__e = (doors.AClick{
 		On: func(ctx context.Context, _ doors.RequestEvent[doors.PointerEvent]) bool {
 			f.r.Update(ctx, 0, "literal")
@@ -567,7 +597,7 @@ func (f *ProxyFragment) Main() gox.Elem {
 		ctx := __c.Context(); _ = ctx
 		__e = __c.Init("button"); if __e != nil { return }
 		{
-//line components.gox:239
+//line components.gox:251
 			__e = __c.Set("id", "proxy-literal"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
 			__e = __c.Text("proxy-literal"); if __e != nil { return }
@@ -575,7 +605,7 @@ func (f *ProxyFragment) Main() gox.Elem {
 		__e = __c.Close(); if __e != nil { return }
 	return })); if __e != nil { return }
 		return })); if __e != nil { return }
-//line components.gox:241
+//line components.gox:253
 		__e = (doors.AClick{
 		On: func(ctx context.Context, _ doors.RequestEvent[doors.PointerEvent]) bool {
 			f.r.Update(ctx, 0, "container")
@@ -589,7 +619,7 @@ func (f *ProxyFragment) Main() gox.Elem {
 		{
 			__e = __c.Init("button"); if __e != nil { return }
 			{
-//line components.gox:247
+//line components.gox:259
 				__e = __c.Set("id", "proxy-container"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Text("proxy-container"); if __e != nil { return }
@@ -599,14 +629,14 @@ func (f *ProxyFragment) Main() gox.Elem {
 		__e = __c.Close(); if __e != nil { return }
 	return })); if __e != nil { return }
 		return })); if __e != nil { return }
-//line components.gox:250
+//line components.gox:262
 		__e = (doors.Class("proxy-literal")).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Any(gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
 		__e = __c.Init("button"); if __e != nil { return }
 		{
-//line components.gox:250
+//line components.gox:262
 			__e = __c.Set("id", "proxy-class-literal"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
 			__e = __c.Text("proxy-class-literal"); if __e != nil { return }
@@ -614,14 +644,14 @@ func (f *ProxyFragment) Main() gox.Elem {
 		__e = __c.Close(); if __e != nil { return }
 	return })); if __e != nil { return }
 		return })); if __e != nil { return }
-//line components.gox:252
+//line components.gox:264
 		__e = (doors.ProxyMod(proxyDirectMod())).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Any(gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
 		__e = __c.Init("button"); if __e != nil { return }
 		{
-//line components.gox:252
+//line components.gox:264
 			__e = __c.Set("id", "proxy-direct-mod"); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
 			__e = __c.Text("proxy-direct-mod"); if __e != nil { return }
@@ -629,7 +659,7 @@ func (f *ProxyFragment) Main() gox.Elem {
 		__e = __c.Close(); if __e != nil { return }
 	return })); if __e != nil { return }
 		return })); if __e != nil { return }
-//line components.gox:254
+//line components.gox:266
 		__e = (proxyContainerClass()).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Any(gox.Elem(func(__c gox.Cursor) (__e error) {
@@ -638,7 +668,7 @@ func (f *ProxyFragment) Main() gox.Elem {
 		{
 			__e = __c.Init("button"); if __e != nil { return }
 			{
-//line components.gox:255
+//line components.gox:267
 				__e = __c.Set("id", "proxy-class-container"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Text("proxy-class-container"); if __e != nil { return }
@@ -646,7 +676,7 @@ func (f *ProxyFragment) Main() gox.Elem {
 			__e = __c.Close(); if __e != nil { return }
 			__e = __c.Init("button"); if __e != nil { return }
 			{
-//line components.gox:256
+//line components.gox:268
 				__e = __c.Set("id", "proxy-class-sibling"); if __e != nil { return }
 				__e = __c.Submit(); if __e != nil { return }
 				__e = __c.Text("proxy-class-sibling"); if __e != nil { return }
@@ -656,27 +686,27 @@ func (f *ProxyFragment) Main() gox.Elem {
 		__e = __c.Close(); if __e != nil { return }
 	return })); if __e != nil { return }
 		return })); if __e != nil { return }
-//line components.gox:259
+//line components.gox:271
 		__e = (doors.Class("proxy-component")).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
-//line components.gox:259
+//line components.gox:271
 			__e = __c.Any(ProxyClassComponent{}); if __e != nil { return }
 		return })); if __e != nil { return }
-//line components.gox:261
+//line components.gox:273
 		__e = (doors.Class("proxy-parallel")).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 			ctx := __c.Context(); _ = ctx
 			__e = __c.Any(gox.Elem(func(__c gox.Cursor) (__e error) {
 		ctx := __c.Context(); _ = ctx
 		__e = __c.InitContainer(); if __e != nil { return }
 		{
-//line components.gox:262
+//line components.gox:274
 			__e = (doors.Parallel()).Proxy(__c, gox.Elem(func(__c gox.Cursor) (__e error) {
 				ctx := __c.Context(); _ = ctx
 				__e = __c.InitContainer(); if __e != nil { return }
 				{
 					__e = __c.Init("button"); if __e != nil { return }
 					{
-//line components.gox:263
+//line components.gox:275
 						__e = __c.Set("id", "proxy-class-parallel"); if __e != nil { return }
 						__e = __c.Submit(); if __e != nil { return }
 						__e = __c.Text("proxy-class-parallel"); if __e != nil { return }
@@ -691,9 +721,9 @@ func (f *ProxyFragment) Main() gox.Elem {
 		return })); if __e != nil { return }
 		__e = __c.Init("div"); if __e != nil { return }
 		{
-//line components.gox:267
+//line components.gox:279
 			__e = __c.Set("id", "class-attr"); if __e != nil { return }
-//line components.gox:267
+//line components.gox:279
 			__e = __c.Set("class", classAttrValue()); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
 			__e = __c.Text("class-attr"); if __e != nil { return }
@@ -701,18 +731,18 @@ func (f *ProxyFragment) Main() gox.Elem {
 		__e = __c.Close(); if __e != nil { return }
 		__e = __c.Init("div"); if __e != nil { return }
 		{
-//line components.gox:268
+//line components.gox:280
 			__e = __c.Set("id", "class-mod"); if __e != nil { return }
-//line components.gox:268
+//line components.gox:280
 			__e = __c.Set("class", "base-mod class-skip"); if __e != nil { return }
-//line components.gox:268
+//line components.gox:280
 			__e = __c.Modify(classModifier()); if __e != nil { return }
 			__e = __c.Submit(); if __e != nil { return }
 			__e = __c.Text("class-mod"); if __e != nil { return }
 		}
 		__e = __c.Close(); if __e != nil { return }
-//line components.gox:270
+//line components.gox:282
 		__e = __c.Any(f.r); if __e != nil { return }
 	return })
-//line components.gox:271
+//line components.gox:283
 }
