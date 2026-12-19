@@ -104,7 +104,7 @@ On `src=` and `href=` values, a `[]byte` works like `ResourceBytes`, a `func(w, 
 
 ## Combinations
 
-Each case shows the chain first and the attribute form second; both serve the same URL.
+Where there are two forms, the chain comes first and the attributes second; both serve the same URL.
 
 ### Read on Every Request
 
@@ -127,7 +127,22 @@ There is nothing to set; on `<script>` and stylesheet links use [Rebuilt Every R
 
 - set the content type whenever you cache; without it the type is sniffed from the content, and JavaScript and CSS come out as `text/plain`
 - a name is appended after the hash; for clean download names, keep the default hook
-- nothing follows `Cache()`, so set `Name` and `ContentType` before it
+- nothing follows `Cache()`, so set `Name`, `ContentType`, and `Key` before it
+
+### Cache Key
+
+By default, cached content is read and hashed on every render to find it in the cache. For heavy content, such as photos or datasets, set a `Key` to skip that:
+
+```gox
+<img (doors.ResourceFS(assets, "hero.jpg").ContentType("image/jpeg").Key("hero-v1").Cache())>
+
+<script data:regions=(doors.ResourceBytes(regionsJSON).ContentType("application/json").Key("regions-v1").Cache())>
+	const res = await fetch($data("regions"))
+	drawMap(await res.json())
+</script>
+```
+
+The key must be unique and change when the content changes.
 
 ### Built Once, Served by Hook
 
@@ -184,11 +199,11 @@ A plain string is passed through as is. `doors.ResourceExternal` is also loaded 
 
 The methods on each stage and what they return:
 
-- source (`ResourceStatic`): `Name`, `ContentType` → `AssetResource`; `Cache` → `CacheableResource`; `Portable` → `HookResource`; `Script` → `ScriptResource`; `Style` → `StyleResource`
-- asset (`AssetResource`): `Name`, `ContentType` → `AssetResource`; `Cache` → `CacheableResource`; `Portable` → `HookResource`; no `Script` or `Style`, so call those first
-- `ScriptResource`: `Name`, `Bundle`, `Module`, `TypeScript`, `Profile` → `ScriptResource`; `Raw` → `RawResource`; `NoCache`, `Private`, `Portable` → `HookResource`
-- `StyleResource`: `Name` → `StyleResource`; `Raw` → `RawResource`; `NoCache`, `Private`, `Portable` → `HookResource`
-- `RawResource`: `Name` → `RawResource`; `NoCache`, `Private`, `Portable` → `HookResource`; `Raw()` drops `Bundle`, `TypeScript`, and `Profile` set before it, and keeps `Module`
+- source (`ResourceStatic`): `Name`, `Key`, `ContentType` → `AssetResource`; `Cache` → `CacheableResource`; `Portable` → `HookResource`; `Script` → `ScriptResource`; `Style` → `StyleResource`
+- asset (`AssetResource`): `Name`, `Key`, `ContentType` → `AssetResource`; `Cache` → `CacheableResource`; `Portable` → `HookResource`; no `Script` or `Style`, so call those first
+- `ScriptResource`: `Name`, `Key`, `Bundle`, `Module`, `TypeScript`, `Profile` → `ScriptResource`; `Raw` → `RawResource`; `NoCache`, `Private`, `Portable` → `HookResource`
+- `StyleResource`: `Name`, `Key` → `StyleResource`; `Raw` → `RawResource`; `NoCache`, `Private`, `Portable` → `HookResource`
+- `RawResource`: `Name`, `Key` → `RawResource`; `NoCache`, `Private`, `Portable` → `HookResource`; `Raw()` drops `Bundle`, `TypeScript`, and `Profile` set before it, and keeps `Module`
 - `ResourceDynamic`: `Name`, `Portable` → `HookResource`
 - `HookResource`: `Name`, `Portable` → `HookResource`
 - `CacheableResource`: final

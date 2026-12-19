@@ -129,20 +129,23 @@ Use `doors.TabStateEqual(...)` when you need custom equality. `ctx` must belong 
 
 ## Browser Locale
 
-Use `doors.BrowserLocale` to format dates, times and numbers in the viewer's language and time zone. It returns a `Beam[doors.Locale]` with the browser's `Language`, a `language.Tag` from `golang.org/x/text/language`, and its `TimeZone`.
+Use `doors.BrowserLocale` to translate content into the viewer's language and show times in their time zone. It returns a `Beam[doors.Locale]` with the browser's `Language`, a `language.Tag` from `golang.org/x/text/language`, and its `TimeZone`.
 
 A common pattern is to read it with `Effect` where it is needed: it rarely changes, and when it does, the closest dynamic parent rerenders.
 
 ```gox
-elem (m Message) Time() {
-	~>(new(doors.Door)) <time>
+elem (o Order) Arrival() {
+	~>(new(doors.Door)) <p>
 		~~
 		locale, _ := doors.BrowserLocale(ctx).Effect(ctx)
+		p := message.NewPrinter(locale.Language)
 		~~
-		~(m.Sent.In(locale.TimeZone).Format(time.Kitchen))
-	</time>
+		~(p.Sprintf("Arrives at %s", o.Arrives.In(locale.TimeZone).Format("15:04")))
+	</p>
 }
 ```
+
+`message` is `golang.org/x/text/message`.
 
 The first page of a session initially renders with the language from the request's `Accept-Language` header and `time.Local`. The browser reports its own language and time zone when the page loads, and content that reads it updates. Later pages of the session initially render with the reported values.
 
@@ -316,7 +319,7 @@ elem OrderPage(order doors.Source[Order]) {
 
 #### Leaves and Groups
 
-Routes come in two kinds. **Leaves** render content and always match:
+Routes come in two kinds. **Leaves** always match. They render content, or run a function:
 
 | Leaf | Content |
 | --- | --- |
@@ -324,6 +327,7 @@ Routes come in two kinds. **Leaves** render content and always match:
 | `RouteBind(func(v T) gox.Elem)` | rendered from the value, again whenever it changes |
 | `RouteSource(func(s Source[T]) gox.Elem)` | receives the writable source |
 | `RouteBeam(func(b Beam[T]) gox.Elem)` | receives a read-only beam |
+| `RouteCallback(func(ctx context.Context, s Source[T]))` | nothing; runs the function, see [Callback](#callback) |
 
 **Groups** hold more routes:
 
@@ -447,7 +451,7 @@ Placed orders get delivery views that work on the delivery alone:
 
 The `RouteBeam` method starts a read-only tree: nothing below gets a `Source`, even when the routed value is one. Its routes are `BeamRoute[T]`:
 
-- the leaves `RouteComp`, `RouteBind`, and `RouteBeam`
+- the leaves `RouteComp`, `RouteBind`, `RouteBeam`, and `RouteCallbackBeam`
 - the groups `RouteBeamMatch`, `RouteBeamValue`, `RouteBeamDerive`, and `RouteBeamModel`
 
 They work like their writable twins. `RouteBeamDerive` takes a `func(Beam[T1]) Beam[T2]`, usually built with `DeriveBeam`, and `RouteBeamModel[M]` hands its children a `Beam[M]`.
@@ -468,7 +472,7 @@ They work like their writable twins. `RouteBeamDerive` takes a `func(Beam[T1]) B
 
 Don't confuse the two `RouteBeam`s: the method `x.RouteBeam(routes...)` starts a read-only tree, while the leaf `doors.RouteBeam(render)` hands its content a beam and fits in any tree.
 
-`Route` accepts both kinds of routes. `RouteSource` and the writable groups (`RouteMatch`, `RouteValue`, `RouteDerive`, `RouteModel`) fit only under `Route` and other writable groups. A read-only group inside a `Route` tree makes its own subtree read-only.
+`Route` accepts both kinds of routes. `RouteSource`, `RouteCallback`, and the writable groups (`RouteMatch`, `RouteValue`, `RouteDerive`, `RouteModel`) fit only under `Route` and other writable groups. A read-only group inside a `Route` tree makes its own subtree read-only.
 
 #### Path Models
 
@@ -522,7 +526,7 @@ elem OrderList(path doors.Source[OrdersPath]) {
 - **Open orders** writes the model, and the URL becomes `/orders?status=open`. The list route still matches, so `OrderList` stays.
 - `OrderDetailsPage` is a `RouteBind`, so it re-renders when `/orders/42` becomes `/orders/43`. A URL change that decodes into an equal model doesn't reach the routes below.
 
-Writes push a browser history entry; to replace the current one, see [Navigation](./09-navigation.md#history-replace).
+Writes push a browser history entry; to replace the current one, see [Navigation](./09-navigation.md#history-replace). To use the model outside its routes, see [Model Outside Routes](./05-routing.md#model-outside-routes).
 
 #### Nesting
 
@@ -595,6 +599,33 @@ When no route matches, the container is empty. To render nothing for some values
 ```
 
 Enterprise accounts see no banner. A group with no children never matches, so `RouteMatch(pred)` alone would fall through and show them `UpgradeBanner`.
+
+#### Callback
+
+`RouteCallback` renders nothing and calls your function when its branch is entered. Use it for a one-time action, such as a redirect:
+
+```gox
+<>
+	~(doors.Route(
+		doors.RouteModel[Path](
+			doors.RouteMatch(
+				func(p Path) bool {
+					return p.Section == SectionLegacyDocs
+				},
+				doors.RouteCallback(func(ctx context.Context, path doors.Source[Path]) {
+					path.Update(doors.HistoryReplaceContext(ctx), Path{Section: SectionDocs})
+				}),
+			),
+			doors.RouteSource(Page),
+		),
+		doors.RouteComp[doors.Location](NotFound{}),
+	))
+</>
+```
+
+`RouteCallbackBeam` is the read-only version and receives a `Beam`.
+
+Don't subscribe with its `ctx`: the subscription outlives the branch. Subscribe in the content of a `RouteSource` or `RouteBeam` instead.
 
 #### Leaf Updates
 
@@ -834,7 +865,7 @@ Use NoSkip when an already-committed update should keep propagating even if a ne
 - Return a fresh value from `Mutate` or pass a fresh value to `Update` instead of mutating reference-type state in place.
 - Use NoSkip constructors only when already-committed in-progress updates must finish.
 - Use `TabState` for per-tab state that must survive a reload without going into the URL.
-- Use `BrowserLocale` to format dates, times and numbers in the viewer's language and time zone.
+- Use `BrowserLocale` to translate content into the viewer's language and show times in their time zone.
 
 ## Example
 

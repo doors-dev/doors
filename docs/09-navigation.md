@@ -182,7 +182,7 @@ For action types, see [Actions](./12-actions.md).
 
 For navigation that doesn't fit an anchor (button, wizard step, form flow), update that `Source` directly.
 
-The source a `RouteSource` receives inside `doors.RouteModel[Path](...)` is a typed view of the current URL. Updating it encodes the new path model back into the URL, like an `ALink` click.
+The source a `RouteSource` receives inside `doors.RouteModel[Path](...)` is a typed view of the current URL. Updating it encodes the new path model back into the URL, like an `ALink` click. Outside the model's routes, get such a source with `doors.DeriveModel[Path](doors.Router(ctx))`, see [Model Outside Routes](./05-routing.md#model-outside-routes).
 
 For raw locations, update `doors.Router(ctx)` directly.
 

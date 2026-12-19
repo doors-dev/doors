@@ -78,7 +78,7 @@ A path model is a struct that defines how URLs decode into a typed value. **Door
 
 ### Variants
 
-A path model uses one `int` field for its page variants. Use a named `int` type with `iota` constants for readable switches:
+A path model uses an `int` field for its page variants. Use a named `int` type with `iota` constants for readable switches:
 
 ```go
 type Path struct {
@@ -94,7 +94,7 @@ const (
 )
 ```
 
-The `int` field stores the index of the matched variant. Decoding sets it to the index of the variant that matched. Encoding picks the variant at that index.
+The `int` field stores the index of the matched variant, or `-1` when none matched. Encoding picks the variant at that index.
 
 The tag key is the path prefix. The tag value is a `|`-separated list of variants under that prefix.
 
@@ -230,6 +230,43 @@ Don't mix a `url.Values` field with `query` tags in the same model. Pick one sty
 
 Query is for state that belongs in the address bar. For per-tab state that should survive a reload without showing in the URL, use `doors.TabState`. See [State](./07-state.md).
 
+### Several Path Fields
+
+A model can have several path fields, each with its own prefix and variants. Use it when one model covers areas with different prefixes:
+
+```go
+type Path struct {
+	Shop  Shop  `/:" | catalog | catalog/:ID"`
+	Admin Admin `/admin:"orders | orders/:ID"`
+	ID    int
+}
+
+type Shop int
+
+const (
+	ShopNone Shop = iota - 1
+	ShopHome
+	ShopCatalog
+	ShopItem
+)
+
+type Admin int
+
+const (
+	AdminNone Admin = iota - 1
+	AdminOrders
+	AdminOrder
+)
+```
+
+Path fields are tried in the order they are declared, and the first match wins. The others are `-1`: `/admin/orders/7` decodes into `Shop: ShopNone`, `Admin: AdminOrder`, `ID: 7`.
+
+Encoding uses the first path field that is not `-1`, so set the fields before it to `-1`:
+
+```go
+Path{Shop: ShopNone, Admin: AdminOrder, ID: 7} // /admin/orders/7
+```
+
 ## Multiple Models
 
 A page can route on more than one path model. List them in order of specificity:
@@ -246,6 +283,27 @@ A page can route on more than one path model. List them in order of specificity:
 ```
 
 The first model that decodes the URL and has a matching route inside wins.
+
+## Model Outside Routes
+
+`RouteModel` hands the decoded model to the routes inside it. Anywhere else, such as a header shown on every page, derive the model from the router:
+
+```gox
+elem Header() {
+	~~
+	path := doors.DeriveBeamModel[Path](doors.Router(ctx))
+	~~
+	~(path.Bind(elem(p Path) {
+		~(if p.Section == SectionDocs {
+			~(DocsSearch{})
+		})
+	}))
+}
+```
+
+To change the URL through the model, use `doors.DeriveModel`, which returns a `Source`.
+
+When the URL doesn't decode into the model, the path field is `-1`.
 
 ## URLs
 
@@ -312,7 +370,7 @@ Matched routes may receive a `Source` and write back to the routed value.
 
 ### The Primitive
 
-State routing shows one of several views based on a reactive value. Leaves (`RouteComp`, `RouteBind`, `RouteSource`, `RouteBeam`) render content, and groups (`RouteMatch`, `RouteValue`, `RouteDerive`, `RouteModel`) choose between the routes inside them. Groups nest, and the whole tree renders in one container.
+State routing shows one of several views based on a reactive value. Leaves (`RouteComp`, `RouteBind`, `RouteSource`, `RouteBeam`, `RouteCallback`) render content or run a function, and groups (`RouteMatch`, `RouteValue`, `RouteDerive`, `RouteModel`) choose between the routes inside them. Groups nest, and the whole tree renders in one container.
 
 A chosen branch stays while it keeps matching: its content reads later values through the `Beam` or `Source` it receives and reacts with normal state primitives. Full reference in [State](./07-state.md#routing).
 

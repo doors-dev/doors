@@ -1,3 +1,118 @@
+# Doors `0.20` Release Notes
+
+Doors `0.20` extends path models and routing, and reads the browser's language and time zone.
+
+## Highlights
+
+### Browser locale
+
+`doors.BrowserLocale(ctx)` returns the browser's language and time zone as a `Beam[doors.Locale]`. Use it to translate content into the viewer's language and show times in their time zone. First shipped in `0.19.2`.
+
+```gox
+elem (o Order) Arrival() {
+	~>(new(doors.Door)) <p>
+		~~
+		locale, _ := doors.BrowserLocale(ctx).Effect(ctx)
+		p := message.NewPrinter(locale.Language)
+		~~
+		~(p.Sprintf("Arrives at %s", o.Arrives.In(locale.TimeZone).Format("15:04")))
+	</p>
+}
+```
+
+See [Browser Locale](./docs/07-state.md#browser-locale).
+
+### Several path fields in one model
+
+A path model can have several path fields, each with its own prefix and variants, so one model can cover areas with different prefixes:
+
+```go
+type Path struct {
+	Shop  Shop  `/:" | catalog | catalog/:ID"`
+	Admin Admin `/admin:"orders | orders/:ID"`
+	ID    int
+}
+```
+
+The first field that matches holds its variant, the others are `-1`. See [Several Path Fields](./docs/05-routing.md#several-path-fields).
+
+### Path models outside routes
+
+`doors.DeriveModel` and `doors.DeriveBeamModel` give you the decoded path model anywhere, for example in a header shown on every page:
+
+```go
+path := doors.DeriveBeamModel[Path](doors.Router(ctx))
+```
+
+See [Model Outside Routes](./docs/05-routing.md#model-outside-routes).
+
+### RouteCallback
+
+`doors.RouteCallback` is a route that renders nothing and calls your function when its branch is entered, for example to redirect. `doors.RouteCallbackBeam` is the read-only version. See [Callback](./docs/07-state.md#callback).
+
+```go
+doors.RouteCallback(func(ctx context.Context, path doors.Source[Path]) {
+	path.Update(doors.HistoryReplaceContext(ctx), Path{Section: SectionDocs})
+})
+```
+
+### Key for cached resources
+
+By default, cached content is read and hashed on every render to find it in the cache. For heavy content, set a `Key` to skip that:
+
+```gox
+<img (doors.ResourceFS(assets, "hero.jpg").ContentType("image/jpeg").Key("hero-v1").Cache())>
+```
+
+See [Cache Key](./docs/14-resources.md#cache-key).
+
+## Fixes
+
+- Non-ASCII text in `After` actions arrived garbled.
+
+## Breaking Changes
+
+- **Bool path fields are removed.** A path field must be an `int` type, with its variants in one tag.
+- **Invalid path models panic** in `RouteModel` and `RouteBeamModel`. Before, the error was logged and the route never matched.
+- **A model source holds `-1` in its path field once the URL no longer decodes into the model.** Before, it held the zero value, which is the first variant.
+- **A model with one variant must have `0` in its path field to encode.** Before, any value worked.
+
+## Migration
+
+```sh
+go get github.com/doors-dev/doors@v0.20.0
+```
+
+Replace bool path fields with one `int` field:
+
+```go
+// Before
+type Path struct {
+	Home bool `path:"/"`
+	Docs bool `path:"/docs/:ID"`
+	ID   string
+}
+
+// After
+type Path struct {
+	Section Section `/:" | docs/:ID"`
+	ID      string
+}
+
+type Section int
+
+const (
+	SectionHome Section = iota
+	SectionDocs
+)
+```
+
+`Path{Docs: true, ID: id}` becomes `Path{Section: SectionDocs, ID: id}`, and `p.Docs` becomes `p.Section == SectionDocs`.
+
+**Doors** now uses GoX `v0.4.1`. Generated code does not change. With the new `gox` CLI, editors no longer report path model tags as invalid struct tags.
+
+---
+
 # Doors `0.19` Release Notes — "Reach"
 
 Doors `0.19` lets you set up a resource in Go with the same settings its tag attributes take, use it in markup, and get its URL in code.
